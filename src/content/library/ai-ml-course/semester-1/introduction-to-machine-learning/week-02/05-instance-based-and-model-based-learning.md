@@ -1,50 +1,70 @@
 ---
-title: "[Draft] Instance-based and model-based learning"
+title: "Instance-based and model-based learning"
 date: 2026-10-31
-description: "Some learning methods keep the training samples and label a new one from its nearest neighbours; others learn a model ahead of time, such as a line between the classes, and keep only its numbers. A model that follows its training data too closely gives worse answers on new data."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Two ways a learning method can keep what it learned: store every sample, or build a model and keep only that."
 ---
 
-A learning method has to settle what it keeps from its training data, and when it does its work. An instance-based method keeps every training sample and works only when a new sample needs an answer. A model-based method works ahead of time, builds a model, and keeps only the model.
+So far we have sorted learning methods two ways: by whether the training data carries answers ([supervised, unsupervised, or reinforcement](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/)), and by how new data reaches the method over time ([batch, mini-batch, or online](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning/)). This post adds a third way, which asks two different questions: what does the method keep from its training data, and when does it do its work?
+
+The two answers split methods into **instance-based** and **model-based**. An instance-based method keeps every training sample and does its work only when a new sample needs an answer. A model-based method does its work ahead of time: it builds a [model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), the program that training produces, from the training samples, and then keeps only the model.
 
 ```figure
 ways
-The accent shows where the work is done. An instance-based method does it when an answer is asked for, by comparing the new sample with every stored sample. A model-based method does it in training, by finding a line, and afterwards keeps only the line. Each arrow leads from training to answering.
+Two rows showing what happens in training and in answering. Instance-based training only stores the samples; answering compares the new sample with all of them. Model-based training finds a boundary; answering checks which side the new sample is on. The accent shows where the work is done.
 ```
 
-Instance-based learning therefore costs almost nothing to train, and every answer means comparing the new sample with the stored samples. Model-based training can take a long time, and then each answer is a quick calculation with the model. In database terms, instance-based learning answers each request with a query over the stored rows, and model-based learning computes a function from the rows ahead of time and keeps only the function.
+A database analogy makes the difference concrete. Instance-based learning is like running a query over the stored rows every time a request arrives. Model-based learning is like computing a function from the rows ahead of time, keeping only the function, and calling it on each request.
 
-This is a third way of sorting learning methods, beside whether the data carries answers ([Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/)) and how new data reaches the model over time ([Batch, mini-batch and online learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning/)); any method can be described on all three. The model is the program that training produces, and the learning algorithm is the procedure that training runs ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)). The examples are classification problems with two classes, triangle and square.
+The cost follows from this. An instance-based method has almost nothing to do at training time. But every answer means comparing the new sample with the stored ones. A model-based method may train for a long time, but after that each answer is a quick calculation.
+
+Any method can be described on all three axes. The examples in this post are [classification](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) problems with two classes, drawn as triangles and squares.
 
 ## Instance-based learning: k-nearest neighbours
 
-**Instance-based learning** keeps the training samples as they are, and training is only storing them. An instance is another word for a sample: one row of the data. A new sample without a label gets its answer from the stored samples most like it. Instance-based learning is also called **lazy learning**, because it puts off all its work until an answer is asked for, as lazy evaluation does in a program.
+An **instance** is another word for a sample, one row of the data. **Instance-based learning** means the training samples are kept as they are. Training is just storing them. When a new sample arrives, it gets its answer from the stored samples most like it. This is also called **lazy learning**: all work is put off until an answer is asked for, the same idea as lazy evaluation in a program.
 
-The best-known instance-based method is **k-nearest neighbours** (k-NN): it gives a new sample the label that most of its k nearest stored samples have. A person chooses k; here it is 3.
+The best-known instance-based method is **k-nearest neighbours** (k-NN). A new sample gets the label that most of its $k$ nearest stored samples have. The value of $k$ is chosen by a person; here we use 3.
 
-The six stored samples below have two features each, drawn as coordinates: $x_1$ across and $x_2$ up. Here the small number counts features, not samples as in the pairs $(x_i, y_i)$ of [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/). The triangles are A (2, 7), B (3, 5) and D (5, 6), the squares are C (6, 2), E (8, 4) and F (9, 2), and the new sample, the hollow dot at (4, 4), has no label yet.
+Each sample has two features, drawn as coordinates: $x_1$ across and $x_2$ up. (The small subscript counts features here. In the $(x_i, y_i)$ pairs of the [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) post it counted samples.)
 
-```figure
-neighbours
-Step 1: the distance from the new sample to every stored sample, written beside each one.
-```
+Here are six stored samples with labels. Triangles: A (2, 7), B (3, 5), D (5, 6). Squares: C (6, 2), E (8, 4), F (9, 2). A new sample arrives at (4, 4), drawn as a hollow dot, with no label.
 
-The distance is the straight-line (Euclidean) distance of [Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/): square the difference in each feature, add the squares, and take the square root. For A:
+**Step 1: measure the distance from the new sample to every stored sample.** We use [straight-line (Euclidean) distance](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/): take the difference in each feature, square each difference, add them, and take the square root. For sample A at (2, 7):
 
 $$
 \begin{aligned}
-d &= \sqrt{(2 - 4)^2 + (7 - 4)^2} \\
-&= \sqrt{4 + 9} = \sqrt{13} \approx 3.61
+d &= \sqrt{
+  (2 - 4)^2 + (7 - 4)^2
+} \\
+  &= \sqrt{4 + 9}
+   = \sqrt{13} \approx 3.61
 \end{aligned}
 $$
 
-Which three samples are nearest, and what label do they give the new sample?
+The subtraction $(2 - 4)$ gives how far apart the two samples are on the first feature. Squaring removes the minus sign and counts large gaps more than small ones. Adding the squared differences and taking the square root gives a single number for the gap between the two points.
+
+The same calculation for all six gives: A 3.61, B 1.41, C 2.83, D 2.24, E 4.00, F 5.39.
+
+```figure
+neighbours
+Six samples on a feature 1 by feature 2 plot. Lines join the new sample at (4, 4) to each stored sample, labelled with the distance.
+```
+
+Before looking at the next figure, try to answer: which three samples are nearest to the new one, and what label do they give it?
+
+**Step 2: take the $k$ nearest.** The three closest are B (1.41), D (2.24), and C (2.83).
+
+**Step 3: count labels.** B and D are triangles, C is a square. That is two votes for triangle and one for square. The new sample is labelled **triangle**, two votes to one. The remaining samples A, E, and F are not among the three nearest, so they get no vote.
 
 ```figure
 vote
-The samples placed by distance. Step 2 takes the three nearest, B, D and C. Step 3 counts their labels: two triangles and a square, so the new sample is labelled a triangle, by two votes to one. A, E and F get no vote.
+The six samples placed along a line by distance to the new sample. A dashed line marks off the three nearest. B and D are triangles, C is a square: triangle wins two to one.
 ```
 
-In code, training only stores the samples, and all the work happens in `predict`:
+With three votes and two classes, a tie is impossible. An even value of $k$, or more than two classes, can produce a tie, and then some rule for breaking ties is needed.
+
+Here is the method in code. Notice that `train` does nothing but store the samples. All the real work is in `predict`.
 
 ```java
 // Instance-based: training only stores the samples.
@@ -73,41 +93,57 @@ String predict(double x1, double x2, int k) {
 }
 ```
 
-Each answer compares the new sample with every stored sample, so every sample must be kept, and in this plain form an answer takes longer as more samples are stored.
+Every answer compares the new sample with every stored sample, so every sample must be kept. In this plain form, answers get slower as more samples are stored.
 
-k-nearest neighbours is still machine learning: its answers come from labelled examples, not from a rule a person wrote, and it answers samples it has never seen. It has no training step that turns the samples into something smaller; the stored samples and the voting rule are all it has. It is also supervised: instance-based says what a method keeps, and supervised says that its training samples carry labels. So a vote of the nearest labelled points, as in [Semi-supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/03-semi-supervised-learning/), is plain k-NN when unlabelled points play no part.
+k-NN is machine learning: answers come from labelled examples, not from a rule a person wrote, and it answers samples it has never seen. What it lacks is a training step that turns the samples into something smaller. All it has are the stored samples and the voting rule.
 
-The number k is a **hyperparameter**: a setting chosen by a person, not learned from the data. [Judging a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) chooses k by scoring a few values on held-back samples.
+k-NN is also [supervised](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/): its training samples carry labels. "Instance-based" describes what the method keeps; "supervised" describes what its training data contains. These are separate axes.
+
+The vote of the nearest labelled points in the [semi-supervised post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/03-semi-supervised-learning/) was plain k-NN, in the case where unlabelled points play no part.
+
+The value $k$ is a [hyperparameter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/): a setting chosen by a person, not learned from the data. It is chosen by [scoring a few values on held-back samples](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/).
 
 ## Model-based learning: a boundary
 
-**Model-based learning** uses the training samples ahead of time. The learning algorithm records a pattern in them as a model, and each new sample is answered from the model alone, without the training samples. It is also called **eager learning**, because it does its work as soon as the training data is there. Decision trees (learned sets of nested yes or no questions), support vector machines (SVMs, which look for the boundary with the widest gap to the nearest samples on each side), regression models and neural networks all learn this way.
+**Model-based learning** goes the other way. The training samples are used ahead of time: the [learning algorithm](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), the procedure that training runs, finds a pattern in them and records it as a model. Each new sample is then answered from the model alone. This is also called **eager learning**: the work is done as soon as the training data is there.
 
-For classification the model is often a decision boundary ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)): the line or curve between the region the model labels as one class and the region it labels as the other. Which side of this boundary is the new sample on?
+Methods that learn this way include [decision trees](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/01-what-a-decision-tree-is/) (learned sets of nested yes-or-no questions), support vector machines (SVMs, which look for the boundary with the widest gap to the nearest samples on each side), regression models, and neural networks.
+
+For classification, the model is often a [decision boundary](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/): the line or curve between the region labelled one class and the region labelled the other. With the same six samples as before, a straight boundary runs from (1, 0) upward, with the triangle region above and to the left and the square region below and to the right.
+
+Which side is the new sample at (4, 4) on?
 
 ```figure
 boundary
-A straight boundary learned from the same six samples. The new sample is on the triangle side, so the model labels it a triangle, as the vote did.
+The six samples and the new sample at (4, 4), with a straight boundary between the triangle side and the square side. The new sample falls on the triangle side.
 ```
 
-The model measures no distances and looks at no neighbours: it only checks which side of the line the new sample is on, and gives the same answer however close to the line the sample is. Nobody draws the boundary by hand, and the training samples do not come with one.
+The new sample is on the triangle side, so the model labels it triangle. That is the same answer the vote gave, reached a different way. The model measures no distances and looks at no neighbours. It only checks which side of the line the sample falls on, and gives the same answer however close to the line the sample is.
+
+Nobody draws this boundary by hand. The training samples do not come with one. A learning algorithm examines the samples and places the boundary where, by its own measure, it best separates the classes. Different learning algorithms can draw different kinds of boundaries.
 
 ```figure
 shapes
-The same six samples given to two learning algorithms. One can draw only straight lines and the other curves, so they find different boundaries, and both put every sample on its own side.
+The same six samples under two learning algorithms. One draws a straight boundary, the other draws a curve. Both put every sample on its own side, but the shapes differ.
 ```
 
-The learning algorithm fixes what kind of boundary it can draw, and the training samples decide where that boundary goes. How each method finds its boundary comes in later weeks.
+The learning algorithm fixes the kind of boundary it can draw. The training samples decide where it goes. How each method finds its boundary is covered in later weeks.
 
 ## What the model keeps: its parameters
 
-After training, a model-based method keeps no labels and no picture of its boundary. It keeps the numbers in the boundary's equation. A straight boundary between two features has this form:
+After training, a model with a straight boundary does not store the training labels or a picture of the boundary. It keeps only the numbers in the boundary's equation.
+
+A straight boundary with two features follows this equation:
 
 $$
 w_1 x_1 + w_2 x_2 + b = 0
 $$
 
-Here $x_1$ and $x_2$ are a sample's two features. The **weights** $w_1$ and $w_2$ set how much each feature counts, and so which way the line slopes. The **bias** $b$ moves the line without turning it. The points where the left side equals 0 make up the line. With a third feature and a third weight, the same kind of equation gives a flat plane. The boundary in the figures has $w_1 = -1$, $w_2 = 1$ and $b = 1$:
+Here $x_1$ and $x_2$ are a sample's two features. The **weights** $w_1$ and $w_2$ control how much each feature counts, and therefore which way the line slopes. The **bias** $b$ moves the line without turning it. The expression $w_1 x_1 + w_2 x_2$ is a **weighted sum**: each feature multiplied by its own number, then added up. This name comes back in later posts.
+
+The boundary is the set of points where the left side equals zero. With a third feature you would add a third weight, and the boundary would be a flat plane instead of a line, but the equation would have the same shape.
+
+The boundary in the figures has $w_1 = -1$, $w_2 = 1$, $b = 1$:
 
 $$
 -x_1 + x_2 + 1 = 0
@@ -115,19 +151,27 @@ $$
 
 This is the same line as $x_2 = x_1 - 1$.
 
+What do the individual numbers control? Changing $b$ from 1 to 4 slides the line down and to the right without changing its slope. Changing $w_1$ from $-1$ to $-2$ turns the line, making it steeper.
+
 ```figure
 params
-The boundary of this post, then the same line with only b changed, then with only w1 changed. The dashed line is the first one, for comparison.
+Three small plots. The boundary as learned. Then only b changed: the line moves, same slope. Then only w1 changed: the line turns, steeper. The original line is dashed for comparison.
 ```
 
-Off the line, the left side is positive on one side and negative on the other, so its sign gives the class. Here positive means triangle: for the new sample at (4, 4) the left side is $-4 + 4 + 1 = 1$, and for C at (6, 2) it is $-6 + 2 + 1 = -3$.
+Away from the line, the left side of the equation is positive on one side and negative on the other. So its sign gives the class. Here, positive means triangle. For the new sample at (4, 4):
+
+$$
+-4 + 4 + 1 = 1
+$$
+
+The result is positive, so the model says triangle. For sample C at (6, 2): $-6 + 2 + 1 = -3$, negative, so square.
 
 ```figure
 signs
-The left side worked out at each sample. Every triangle gives a positive number and every square a negative one, so all six are on their correct side.
+Each sample labelled with the value of the left side. Triangles are all positive, squares are all negative: every sample is on its correct side. The line itself is zero.
 ```
 
-The numbers a model learns in training are its **parameters**. Here there are three, $w_1$, $w_2$ and $b$, and they are the whole model: learning the boundary means finding values for them. Once they are known, any new sample can be labelled without the training samples:
+The three numbers $w_1$, $w_2$, and $b$ are the model's **parameters**: the numbers it learns during training. They are the entire model. Learning the boundary means finding values for them. Once they are known, any new sample can be labelled without the training samples:
 
 ```java
 // Model-based: training found three numbers.
@@ -140,11 +184,15 @@ String predict(double x1, double x2) {
 }
 ```
 
-The k-nearest neighbours code keeps a list of every training sample and learns no parameters at all. This code keeps three numbers.
+A sample exactly on the line gives a left side of zero. This code labels it square. That is a choice built into the code, not something learned.
+
+Compare the two code listings. The k-NN code keeps a list of every training sample and learns no parameters. The model-based code keeps three numbers and needs no stored samples at all.
 
 ## Both methods on the same points
 
-The demo puts both methods on 22 labelled samples, including the six above. Lines join the new sample to its three nearest neighbours, a dashed circle encloses those three and no other sample, and the dashed diagonal is the straight boundary. The new sample starts at (4, 4), and the vote and the side of the line are written above the plot. Tap the plot to move the new sample, or drag it. Guess first where the answers differ, then try next to the two triangles among the squares, and next to the one square among the triangles.
+The demo below shows 22 labelled samples (12 triangles and 10 squares, including the six from above). The new sample starts at (4, 4) as a hollow dot. Lines join it to its three nearest neighbours, and a dashed circle encloses those three and no other sample. A dashed diagonal shows the straight boundary. Above the plot, you can see the vote, the side of the line, and whether they differ.
+
+Before tapping, try to guess where the two answers will disagree. Then tap the plot to move the new sample, or drag it. Try placing it next to the two triangles among the squares, near (7.7, 5.4), and then next to the one square among the triangles, near (1.8, 6.6).
 
 ```js canvas title="Three nearest neighbours and a straight boundary" size=340x370 hide-code
 // 22 labelled samples: feature 1, feature 2, and the label,
@@ -373,71 +421,111 @@ function draw() {
 draw();
 ```
 
+Next to the two triangles among the squares: both are among the three nearest, so the vote says triangle. But the boundary puts that whole area on the square side, so the methods disagree. Next to the one square among the triangles: the square's two triangle neighbours outvote it, and the boundary also says triangle, so the methods agree. Elsewhere along the boundary, a point's nearest samples can be on the other side of the line.
+
 ```figure
 disagree
-The 22 samples of the demo. The two answers differ only in the shaded strip along the line, which is widest around the two triangles among the squares and near the two ends of the line. The three filled samples are on the wrong side of the line.
+The 22 samples. The two answers differ only in the shaded strip along the boundary, which is broken in places. The strip is widest near the two triangles among the squares and near the ends of the line. Three filled samples sit on the wrong side of the line.
 ```
 
-Next to the two triangles among the squares, both are among the three nearest, so the vote says triangle, while the line puts the whole area on the square side. Next to the one square among the triangles the answers agree, because its two triangle neighbours outvote it. Elsewhere along the line, a point's nearest samples can be on the line's other side. Which answer is right near the pair of triangles depends on whether they show a real pattern or an accident of this sample, and the training data alone cannot tell.
+Which answer is right near the pair of triangles? That depends on whether they show a real pattern or just an accident of this particular sample. The training data alone cannot tell.
 
 ## When the classes are mixed
 
-Real data seldom splits as cleanly as the six samples. When some samples of one class sit among the other's, as in the demo, no straight line puts every training sample on its correct side, and a model-based method has three choices.
+Real data seldom splits as cleanly as the original six samples. In the demo's 22 samples, some samples of one class sit among the other's: no straight line puts all 22 on their correct side.
+
+A model-based method has three choices when classes overlap.
+
+1. **Accept a few training mistakes.** The boundary leaves a small number of samples on the wrong side. The demo's line, for example, puts 3 of 22 on the wrong side and 19 on the right one.
+2. **Use a curved boundary.** A closed curve can wrap around a group of one class that sits inside the other.
+3. **Add a feature.** When classes overlap on either feature alone, a sloping line that uses both features can separate them, just as [adding the patient's age to tumour size](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) did.
 
 ```figure
 mixed
-Three ways to deal with mixed classes: accept a few mistakes, draw a curve, or measure another feature. In the last, the classes overlap on either feature alone, and a line that uses both separates them.
+Three panels. Accept mistakes: a straight line with one triangle on the wrong side. A curve: a closed curve around a group of triangles surrounded by squares. Add a feature: on feature 1 alone the classes overlap; with feature 2 added, a sloping line separates them.
 ```
 
-The demo's line accepts mistakes: 3 of the 22 samples are on its wrong side and 19 on the right one. A curve needs more terms in its equation, each with a parameter of its own. Adding $x_1^2$ with the parameter $w_3$ bends the line into a parabola:
+A curve means more terms in the equation, each with a parameter of its own. Adding $x_1^2$ with a parameter $w_3$ (where $w_3$ is not zero) turns the straight line into a parabola, as long as $w_2$ is also not zero:
 
 $$
-w_1 x_1 + w_2 x_2 + w_3 x_1^2 + b = 0
+\begin{aligned}
+&w_1 x_1 + w_2 x_2 \\
+&\quad + w_3 x_1^2 + b = 0
+\end{aligned}
 $$
 
-Adding a feature is what [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) did when the patient's age was added to the size of a tumour. How a method places its boundary, and how many training mistakes it accepts, comes with each method in later weeks. Bending the boundary until it makes no training mistakes at all usually makes the model worse on new data.
+How a method places its boundary and how many training mistakes it accepts differs by method and is covered in later weeks. But bending the boundary until it makes no training mistakes at all usually makes the model worse on new data, when the data holds noise. That leads to the next section.
 
 ## Overfitting
 
-**Overfitting** is when a model follows its training data so closely that it learns the noise in that data along with the pattern, and so gives worse answers on new data. **Noise** is the part of the data that does not come from the pattern: a label entered wrongly, an unusual case, a measurement that was a little off. It is in the training data, and new data does not repeat it. Before reading the scores in the figure, say which boundary labels the two new samples correctly.
+**Overfitting** means a model follows its training data so closely that it learns the noise along with the pattern, and so gives worse answers on new data. **Noise** is the part of the data that does not come from the real pattern: a label entered wrongly, an unusual case, a measurement slightly off. Noise is in the training data but not repeated by new data.
+
+Suppose the training set has two strays: a square among the triangles and a triangle among the squares. Two new samples (dashed outlines, not seen in training) sit beside those strays: a triangle beside the stray square, and a square beside the stray triangle. Which boundary labels the two new samples correctly?
 
 ```figure
 overfit
-The same training samples with two boundaries, and two new samples (dashed outlines) that training did not see. A filled mark is on the wrong side. The straight boundary gets two training samples wrong and both new ones right; the bent one gets every training sample right and both new ones wrong.
+Two panels with the same training samples and two new ones beside the strays. Straight boundary: 2 training samples wrong, 0 new wrong. Overfitted boundary: 0 training wrong, 2 new wrong. A filled mark is on the wrong side.
 ```
 
-The bends were drawn round single samples that may have been mistakes, so new samples near them get the wrong label. Many bends need many terms, and so many parameters, and that is what gives a model the freedom to bend round single samples.
+The straight boundary leaves the two strays on the wrong side, but it labels both new samples correctly. The bent boundary wraps around each stray so that every training sample is on its own side, scoring perfectly on the training set. But the new samples fall inside those bends and get the wrong label.
 
-A score on the training data cannot show how a model will do on new data, because an overfitted model can score perfectly there. So some labelled samples are kept back from training and the model is scored on them. A perfect training score is not overfitting by itself: the straight line gets all six samples of the first figures right. The sign is the gap, a much better score on the training samples than on the held-back ones. [Judging a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) shows how the data is split.
+The bends exist to accommodate single samples that may be mistakes. Many bends need many terms in the equation and therefore many parameters. Those extra parameters give the model the freedom to bend around individual samples, fitting noise instead of the real pattern.
 
-It is like a method written to pass a fixed set of unit tests by returning the expected value for each test input: every test passes, and the method is wrong for any other input. As the student marks in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) showed, a few rows fit many rules; a boundary that bends round every training sample is one more of them, and nothing in the rows shows that it is right for new ones.
+A training score alone cannot show how a model will do on new data: an overfitted model can score perfectly on training samples. This is why some labelled samples are [kept back from training and the model is scored on them](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/). The sign of overfitting is the gap: a much better score on the training samples than on the held-back ones.
+
+A perfect training score is not overfitting by itself. The straight line gets all six of the original samples right, and nobody would call it overfitted. Overfitting shows only when a model is also scored on samples it has not seen.
+
+A software comparison helps here. Imagine a method written to pass a fixed set of unit tests by returning the expected value for each test input. Every test passes, but the method gives wrong answers for other inputs. That is overfitting in code. The [many rules that fit a few rows of student marks](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) are the same idea: a boundary bent round every training sample is one more such rule, and nothing in the training rows shows it is right for new ones.
+
+Overfitting, its causes, and its remedies are [treated in full in a later post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/).
+
+## Symbols
+
+| Symbol | How to read it |
+| --- | --- |
+| $x_1$, $x_2$ | "x one", "x two": a sample's first and second feature |
+| $w_1$, $w_2$ | "w one", "w two": the weights of the two features |
+| $b$ | "b": the bias |
+| $w_3$ | "w three": the parameter of the added term $x_1^2$ |
+| $d$ | "d": the straight-line distance between two samples |
+| $k$ | "k": how many nearest samples vote |
 
 ## What to remember
 
-- Instance-based (lazy) learning keeps the training samples and works on every answer; it is cheap to train. k-nearest neighbours labels a new sample by a vote of its k nearest stored samples, and learns no parameters.
-- Model-based (eager) learning builds a model in training and answers quickly from the model alone, as decision trees, SVMs, regression models and neural networks do.
-- A classifier's model is often a decision boundary. The learning algorithm sets its shape, the training samples decide where it goes, and a new sample gets the class of its side.
-- A straight boundary between two features, $w_1 x_1 + w_2 x_2 + b = 0$, has three parameters; the sign of the left side gives the class.
-- With mixed classes, a model can accept some training mistakes, use a curved boundary, or be given a better feature.
-- An overfitted model has fitted the noise in its training data and does worse on new data: much better on training samples than on held-back ones.
+- **Instance-based (lazy):** keeps the training samples, works on every answer, cheap to train. k-NN gives each new sample the majority label of its $k$ nearest stored samples. No learned parameters.
+- **Model-based (eager):** builds a model in training, answers quickly from the model alone. Decision trees, SVMs, regression models, neural networks all work this way.
+- A classifier's model is often a decision boundary. The learning algorithm sets its kind, the training samples decide where it goes, and a new sample gets the class of whichever side it falls on.
+- Straight boundary, two features: $w_1 x_1 + w_2 x_2 + b = 0$. Three parameters. The sign of the left side gives the class.
+- Mixed classes: accept some training mistakes, use a curve, or add a better feature.
+- Overfitting: fitted the noise, does worse on new data. The sign is a much better score on training samples than on held-back ones.
 
 ## Test yourself
 
-1. A new sample's three nearest neighbours are two squares and a triangle. What label does k-nearest neighbours with k = 3 give it?
-2. Using the six samples A to F, find the three nearest to a new sample at (7, 3), and the label k-nearest neighbours gives it. Which side of the boundary $-x_1 + x_2 + 1 = 0$ is the new sample on?
-3. A payment service must label every transaction within a few milliseconds, millions of times a day, and it retrains its model once a month. Which kind of method suits it better?
+1. Three nearest neighbours are two squares and a triangle. What label does k-NN with $k = 3$ give?
+
+2. Using samples A (2, 7), B (3, 5), C (6, 2), D (5, 6), E (8, 4), F (9, 2), a new sample arrives at (7, 3). What are its three nearest neighbours and its k-NN label ($k = 3$)? Which side of $-x_1 + x_2 + 1 = 0$ is it on?
+
+3. A payment service labels every transaction within a few milliseconds, millions a day, and retrains once a month. Which kind suits it better, and why?
+
 4. A model gets 100 percent of its training samples right and 70 percent of held-back samples. What is the likely problem?
-5. A model-based classifier with two features and a straight boundary has been trained and is saved to a file. What does the file need to hold? What would it hold for the week 1 rule "malignant if the size is above $T$"?
-6. Sketch from memory a few triangles and squares with one stray of each class, a straight and an overfitted boundary, and a new sample beside each stray. Mark which boundary labels the new samples correctly.
+
+5. A trained classifier with two features and a straight boundary is saved to a file. What must the file hold? And for the rule "malignant if the size is above $T$" from the [supervised learning post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)?
+
+6. Draw from memory: a few triangles and squares, one stray of each class, a straight boundary and an overfitted boundary, and a new sample beside each stray whose class matches the surrounding group. Which boundary labels the new samples correctly?
 
 > **Answers.**
 >
-> 1. Square, by two votes to one.
-> 2. The distances are A 6.40, B 4.47, C 1.41, D 3.61, E 1.41 and F 2.24. The three nearest are C, E and F, all squares, so the label is square. The left side is $-7 + 3 + 1 = -3$, negative, so the sample is on the square side as well.
-> 3. Model-based. Each answer is a quick calculation with the model, and the slow part, training, happens once a month. A plain instance-based method would compare every transaction with all the stored samples while the customer waits.
+> 1. Square, two votes to one.
+>
+> 2. Distances: A 6.40, B 4.47, C 1.41, D 3.61, E 1.41, F 2.24. The three nearest are C (1.41), E (1.41), and F (2.24), all squares: the label is square. Left side: $-7 + 3 + 1 = -3$, negative, so the sample is on the square side as well.
+>
+> 3. Model-based. Each answer is a quick calculation, and the slow part (training) happens only once a month. A plain instance-based method would compare every transaction with all stored samples while the customer waits.
+>
 > 4. Overfitting. The model has fitted its training samples, noise included, and does worse on samples it has not seen.
-> 5. Three numbers, $w_1$, $w_2$ and $b$, and which sign of the left side means which class; no training samples. For the threshold rule, one number, $T$, its only parameter, and which side of it means malignant.
-> 6. The straight boundary leaves both strays on the wrong side and labels both new samples correctly. The overfitted one bends round each stray, so the new samples fall inside the bends and get the wrong label.
+>
+> 5. Three numbers ($w_1$, $w_2$, $b$) and which sign means which class. No training samples are needed. The threshold rule needs one number, $T$ (its only parameter), and which side means malignant.
+>
+> 6. The straight boundary: both strays are on the wrong side, but both new samples (which match the surrounding class) are on the correct side. The overfitted boundary bends around each stray, so every training sample is correct, but the new samples fall inside the bends and get the wrong label.
 
 ## Figures
 
