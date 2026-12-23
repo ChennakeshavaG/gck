@@ -32,7 +32,7 @@ week, `working_folder/topic-map.md`, `file-comparison.md` if there is one, and `
 5. Take `[Draft] ` off the title of every post in the week.
 6. `sources/library/ai-ml-course/terms.md`: the week's terms in its format, pointing at the posts.
 7. Run together: `.claude/skills/ln/scripts/test.sh` and
-   `python3 -I .claude/skills/ln/scripts/check-anchors.py`. Fix what is yours. Write `checked.md`
+   `.claude/skills/ln/scripts/test.sh python3 -I .claude/skills/ln/scripts/check-anchors.py`. Fix what is yours. Write `checked.md`
    in the job folder.
 
 No git, no dev server, no sub-agents. No names of people, no em or en dashes. Report in under 150
