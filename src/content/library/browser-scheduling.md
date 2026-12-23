@@ -2,6 +2,7 @@
 title: "Scheduling Without Jank: From the Event Loop to scheduler.yield()"
 date: 2026-06-02
 description: 'A from-first-principles mental model: renderer architecture, the event loop, tasks vs microtasks, the input pipeline, what isInputPending actually queries, long tasks and Interaction to Next Paint (INP), and scheduler.yield() mechanics, culminating in why the common "yield only on input pending" pattern is broken and what the correct pattern looks like.'
+ai: "Generated with Opus 4.8. Knowledge sourced from the web pages linked in the text."
 ---
 
 > This doc builds the mental model from first principles: renderer architecture, the event loop,
