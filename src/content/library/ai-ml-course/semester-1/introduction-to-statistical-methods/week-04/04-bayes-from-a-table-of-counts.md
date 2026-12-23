@@ -1,31 +1,38 @@
 ---
-title: "[Draft] Bayes' theorem from a table of counts: will the player play?"
+title: "Bayes' theorem from a table of counts: will the player play?"
 date: 2026-11-21
-description: "How every piece of Bayes' theorem is counted from 14 days of past data, why the answer equals the share read straight off one row of the table, when the theorem is really needed, and why choosing a class needs only the numerators."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Every piece of Bayes' theorem counted from 14 days of past data, the row-share shortcut, when the theorem is really needed, and why choosing a class needs only the numerators."
 ---
 
-A classifier learns from rows whose class is known and then names the class of a new row ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). The smallest classifier has one feature, two classes, and a handful of past rows. For that case [Bayes' theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/) gives the probability of each class from the feature, and a table of counts supplies every piece of the formula. The Naive Bayes classifier of week 5 does the same counting with many features.
+A [classifier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) learns from rows whose class is known, then names the class of a new row. The smallest useful one has one feature, two classes, and a handful of past rows. [Bayes' theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/) gives the probability of each class from the feature, and a table of counts supplies every piece of the formula. This post works through that table in full. The same counting, extended to many features, is what the [Naive Bayes classifier](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/) does.
 
-## The question: 14 days of weather and play
+## The question
 
-A player's record covers 14 past days. For each day it notes the weather, which was sunny, overcast or rainy, and whether the player played. The question asks how likely it is that he plays if tomorrow is sunny, and how likely that he does not.
+A player has a record of 14 past days. Each day notes the weather (sunny, overcast or rainy) and whether they played or not.
 
 ```figure
 days
-The 14 days as recorded, one tile each. A triangle marks a day he played, a square a day he did not.
+Fourteen days as recorded, one tile per day. A triangle means they played; a square means they did not.
 ```
 
-In the words of machine learning, the weather is the feature, play is the class label, yes and no are the two classes, and the 14 days are the training data. On some sunny days he played and on others he did not, so "sunny means no" and "sunny means yes" are both wrong, and the answer is a probability for each class.
+The feature is weather. The class label is play. The two classes are yes and no. The 14 days are the [training data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/).
+
+Tomorrow is sunny. How likely is it that they play? How likely is it that they do not?
+
+Some sunny days they played, others they did not. So neither "sunny means yes" nor "sunny means no" holds. The answer is a probability for each class.
 
 ## The formula says what to count
 
-Write $S$ for "the day is sunny", $Y$ for "he played" and $N$ for "he did not play". The question asks for $P(Y \mid S)$ and $P(N \mid S)$. Bayes' theorem gives them from the conditionals the other way round, $P(S \mid Y)$ and $P(S \mid N)$, which the table supplies. The table also gives the answer directly, from the sunny row alone; that shorter route comes after this one. For $P(Y \mid S)$ the theorem reads
+Let $S$ mean the day is sunny, $Y$ mean they played, and $N$ mean they did not play.
+
+The question asks for $P(Y \mid S)$ and $P(N \mid S)$. The [theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/) gives them from the reverse conditionals, $P(S \mid Y)$ and $P(S \mid N)$:
 
 $$
 P(Y \mid S) = \frac{P(S \mid Y)\,P(Y)}{P(S)}
 $$
 
-with the denominator expanded by the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/) over the two classes:
+The bottom comes from the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/) over the two classes. This is allowed because yes and no do not overlap and together cover every day:
 
 $$
 \begin{aligned}
@@ -34,31 +41,39 @@ P(S) &= P(S \mid Y)\,P(Y) \\
 \end{aligned}
 $$
 
-$P(S \mid Y)$ is the chance that a day is sunny, given that he played, and $P(S \mid N)$ the same given that he did not. $P(Y)$ and $P(N)$ are the chances that he plays or does not, before the weather is known. $P(S)$ is the chance that a day is sunny. In the names of [Prior, likelihood, posterior and evidence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/), $P(Y)$ and $P(N)$ are the priors, $P(S \mid Y)$ and $P(S \mid N)$ the likelihoods, and $P(S)$ the evidence.
+Each piece has a name from the [prior, likelihood, posterior](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/) vocabulary:
 
-Written out like this, the formula is a list of the five numbers the table must supply: $P(Y)$, $P(N)$, $P(S \mid Y)$, $P(S \mid N)$ and $P(S)$.
+- $P(Y)$ and $P(N)$: the chances of play and no play before the weather is known. These are the **priors**.
+- $P(S \mid Y)$ and $P(S \mid N)$: the chance that a day is sunny given that they played, or given that they did not. These are the **likelihoods**.
+- $P(S)$: the chance that a day is sunny. This is the **evidence**.
+
+So five numbers are needed from the table: $P(Y)$, $P(N)$, $P(S \mid Y)$, $P(S \mid N)$, and $P(S)$.
 
 ## From raw rows to a frequency table
 
-The 14 rows are hard to read as they stand, so the first job is to count them. The procedure for a problem like this has four steps:
+Four steps turn a problem like this into a number:
 
-1. Look at the raw data: one row per day.
-2. Turn the rows into a frequency table: count the days in each pair of weather and play.
-3. Add the rows and the columns, and divide the totals by 14 to get probabilities.
+1. Start with the raw data: one row per day.
+2. Build a [frequency table](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/): count the days in each pair of weather and play.
+3. Add the rows and the columns. Divide the totals by 14 for probabilities.
 4. Put the probabilities into Bayes' theorem.
-
-Step 1 is the figure of 14 tiles above. Step 2 and the totals of step 3 are drawn below; the division by 14 is in the next section.
 
 ```figure
 count
-The days sorted into a grid of weather by play, then counted, with the totals of each row and each column boxed.
+The 14 days sorted into a grid of weather by play and counted (step 2), then the same counts with row and column totals boxed (step 3).
 ```
 
-A frequency table counts how often each value occurs ([The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/)); with two variables, one along the rows and one along the columns, it is a contingency table, the kind [the loan defaults table](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/) was. Overcast and no is 0: on none of the four overcast days did he stay away.
+The counts are: sunny 2 no, 3 yes, total 5; overcast 0 no, 4 yes, total 4; rainy 3 no, 2 yes, total 5. The column totals are 5 no and 9 yes, and the grand total is 14.
+
+A check worth doing: row totals and column totals should both add to 14. A missed row shows up here.
+
+With two variables, one along the rows and one along the columns, this is a [contingency table](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/), like the table of [loan defaults by age](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/).
+
+The overcast-and-no cell is 0: on none of the four overcast days did the player stay away.
 
 ## The pieces, read from the table
 
-Each probability here is an empirical one, the share of the 14 days on which something happened ([Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/)). The column totals give the two classes, and the row total of sunny gives $P(S)$:
+Each is an [empirical probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/): the share of the 14 days on which something happened.
 
 $$
 \begin{aligned}
@@ -68,9 +83,11 @@ P(S) &= \tfrac{5}{14}
 \end{aligned}
 $$
 
-A total over the grand total is a marginal probability ([Prior, likelihood, posterior and evidence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/)): the chance of one event, whatever the other variable did. Overcast is $\frac{4}{14}$ and rainy $\frac{5}{14}$, and the three weathers add to $\frac{14}{14}$.
+$P(N)$ and $P(S)$ happen to be equal: there are 5 no-play days and 5 sunny days, but they are different days.
 
-$P(S \mid Y)$ comes from the definition of [conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/). The sunny and yes cell holds 3 of the 14 days, so
+Each of these is a total over the grand total: a [marginal](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/) probability, the probability of one event whatever the other variable did. The other weather marginals are overcast $\frac{4}{14}$ and rainy $\frac{5}{14}$, and the three weathers add to $\frac{14}{14}$.
+
+Now the likelihoods. $P(S \mid Y)$ comes from the definition of [conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/). The sunny-and-yes cell holds 3 of the 14 days:
 
 $$
 \begin{aligned}
@@ -79,142 +96,324 @@ P(S \mid Y) &= \frac{P(S \cap Y)}{P(Y)} \\
 \end{aligned}
 $$
 
-The 14s cancel, which leaves a count over a count: 3 of the 9 days he played were sunny. That can be read off the yes column with no formula at all. Once "he played" is the condition, the sample space shrinks to those 9 days. A slip that is easy to make here is to take the sunny row total, 5, as the sunny count in that smaller space. The 5 counts sunny days over both classes; inside the 9 yes days only 3 are sunny.
+The 14s cancel. What is left is a count over a count: 3 of the 9 days they played were sunny. This is readable straight off the yes column, no formula needed. Once "they played" is the condition, the sample space shrinks to those 9 days (the [reduced sample space](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/)).
 
-In the same way the no column gives $P(S \mid N) = \frac{2}{5}$: 2 of the 5 days he did not play were sunny.
+An easy slip: taking the sunny row total, 5, as the sunny count inside the yes days. But 5 counts sunny days over both classes. Inside the 9 yes days, only 3 are sunny.
 
-## The two answers
+The other likelihood is $P(S \mid N) = \frac{2}{5}$: 2 of the 5 days they did not play were sunny.
 
-Before reading on, put the pieces into the formula for $P(Y \mid S)$, and do the same for $P(N \mid S)$, whose numerator is $P(S \mid N)\,P(N)$.
+## The two posteriors
+
+Before reading on, try both [posteriors](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/) yourself. The numerator for no is $P(S \mid N)\,P(N)$.
 
 ```figure
 bayesroute
-Bayes' theorem on the table: the share of sunny days in the yes column, scaled by two totals.
+The table with the yes column boxed. The share of sunny days in that column, 3 out of 9, times the prior gives 3 over 14, then over the evidence gives 0.6.
 ```
 
 $$
 \begin{aligned}
-P(Y \mid S) &= \frac{\frac{3}{9} \times \frac{9}{14}}{\frac{5}{14}} = \frac{3/14}{5/14} \\
-&= \frac{3}{5} = 0.6 \\[4pt]
-P(N \mid S) &= \frac{\frac{2}{5} \times \frac{5}{14}}{\frac{5}{14}} = \frac{2/14}{5/14} \\
-&= \frac{2}{5} = 0.4
+P(Y \mid S) &= \frac{\frac{3}{9} \times \frac{9}{14}}{\frac{5}{14}} \\
+&= \frac{3/14}{5/14} = \frac{3}{5} = 0.6
 \end{aligned}
 $$
 
-The two answers add to 1, as they must: on a sunny day he either plays or does not. The two numerators, $\frac{3}{14}$ and $\frac{2}{14}$, add to $\frac{5}{14}$, which is $P(S)$ again, the law of total probability checked on real counts. Since 0.6 is more than 0.4, the player is more likely to play when the weather is sunny.
+$$
+\begin{aligned}
+P(N \mid S) &= \frac{\frac{2}{5} \times \frac{5}{14}}{\frac{5}{14}} \\
+&= \frac{2/14}{5/14} = \frac{2}{5} = 0.4
+\end{aligned}
+$$
+
+The two posteriors add to 1: on a sunny day the player either plays or does not.
+
+The two numerators add up as a check: $\frac{3}{14} + \frac{2}{14} = \frac{5}{14} = P(S)$. This is the [total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/) formula verified on real counts.
+
+Since $0.6 > 0.4$, on a sunny day the player is more likely to play than not.
+
+Notice that the posterior is not the same number as the likelihood: $P(S \mid Y) = \frac{1}{3}$, but $P(Y \mid S) = \frac{3}{5}$. Both use the same cell, 3, but divide by different totals.
 
 ## Reading it straight off the sunny row
 
-The sunny row alone gives the same answers. Of the 5 sunny days he played on 3, so $\frac{3}{5} = 0.6$, and stayed away on 2, so $\frac{2}{5} = 0.4$. Overcast and rainy play no part, because the condition has fixed the weather as sunny, and the sunny total is 5 whichever class is asked about.
+There are 5 sunny days. The player played on 3 of them, $\frac{3}{5} = 0.6$, and stayed away on 2, $\frac{2}{5} = 0.4$. Same answers as before.
+
+Overcast and rainy play no part: the condition has fixed the weather. The total is 5 whichever class is asked about.
 
 ```figure
 rowshare
-The same table, read along the sunny row: 3 of its 5 days are yes days. The answer is 0.6, the same as by Bayes' theorem.
+The same table with the sunny row boxed: 2 no, 3 yes, 5 in all. Three of the five sunny days are yes days.
 ```
 
-The two routes always agree on a table of counts, and the algebra shows why. Write $n$ for the number of days in a cell or a total, so $n(S \cap Y) = 3$, $n(Y) = 9$, $n(S) = 5$ and $n = 14$. Then
+The two routes always agree when every piece is counted from the same table (and the row and class totals are not 0). Write $n(\cdot)$ for the number of days, with $n(S \cap Y) = 3$, $n(Y) = 9$, $n(S) = 5$, $n = 14$:
 
 $$
 \begin{aligned}
-\frac{P(S \mid Y)\,P(Y)}{P(S)} &= \frac{\frac{n(S \cap Y)}{n(Y)} \cdot \frac{n(Y)}{n}}{\frac{n(S)}{n}} \\
-&= \frac{n(S \cap Y)}{n(S)}
+&\frac{P(S \mid Y)\,P(Y)}{P(S)} \\
+&\quad = \frac{\frac{n(S \cap Y)}{n(Y)} \cdot \frac{n(Y)}{n}}{\frac{n(S)}{n}} \\
+&\quad = \frac{n(S \cap Y)}{n(S)}
 \end{aligned}
 $$
 
-$n(Y)$ cancels between the likelihood and the prior, and $n$ between the numerator and the denominator. What is left is the row share. The other rows read the same way: on overcast days he played every time, 100 percent yes and 0 percent no, and on rainy days 40 percent yes and 60 percent no. The [loan table of week 3](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/) was read in the same way, a row or a column at a time. The demo "Condition the table" in that post makes a row or a column the condition with a tap, and divides each cell left in it by that total.
+$n(Y)$ cancels between the likelihood and the prior. $n$ cancels between the top and the bottom. What is left is the row share: the cell count over the row total. The other rows work the same way:
 
-$P(Y \mid S)$ is an ordinary conditional probability, so it can be computed from its definition with no Bayes' theorem: $P(Y \cap S) = \frac{3}{14}$ is a cell of the table, and
+| Weather | Played | Did not |
+| --- | --- | --- |
+| sunny | 3/5 = 0.6 | 2/5 = 0.4 |
+| overcast | 4/4 = 1 | 0/4 = 0 |
+| rainy | 2/5 = 0.4 | 3/5 = 0.6 |
+
+The overcast shares, 1 and 0, are the shares of four recorded days, not proof that the player always plays when it is overcast. A zero count matters more with many features, where it can wipe out an entire probability; that problem is handled by [smoothing](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/03-a-zero-count-and-laplace-smoothing/).
+
+A weather value with no row at all, such as snow here, gives $P = 0$ for the evidence, so the conditional is not defined. The table cannot answer.
+
+The [loan table by age](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/) is read the same way, a row or a column at a time. Its demo "Condition the table" makes a row or a column the condition with a tap and divides each cell left in it by that total.
+
+The row share also follows straight from the definition of conditional probability, without Bayes' theorem. The [joint probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/) $P(Y \cap S) = \frac{3}{14}$ is a cell of the table over 14:
 
 $$
 P(Y \mid S) = \frac{3/14}{5/14} = \frac{3}{5}
 $$
 
-The multiplication rule gives the same numerator from the other direction, $P(S \mid Y)\,P(Y) = \frac{3}{9} \cdot \frac{9}{14} = \frac{3}{14}$. Bayes' theorem is the definition of conditional probability with the [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/) in the numerator and the law of total probability in the denominator, so with the full table it is a longer road to the same place. A conditional probability needs only the chance of both events and the chance of the condition, whether or not the events are dependent; "conditional" and "dependent" were told apart in the same way in [the law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/).
+The same numerator comes from the other side through the [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/): $\frac{3}{9} \cdot \frac{9}{14} = \frac{3}{14}$.
 
-The long route is still worth working once, because it shows each piece of the theorem as a number that can be checked against the table. In database terms, with the full table the answer is a `GROUP BY` on weather and play followed by one division. Bayes' theorem is what remains when only per-class summaries were kept, such as "of the days he played, a third were sunny", and the rows themselves are gone.
+Bayes' theorem is the definition of conditional probability, with the multiplication rule on top and total probability in the bottom. When you have the full table, it is a longer road to the same place.
 
-## When Bayes' theorem is needed
+A [conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/) needs only the chance of both events and the chance of the condition, whether or not the events are dependent. ["Conditional" is not "dependent"](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/): the first says that one event is taken as known, the second is a relationship between events.
 
-Bayes' theorem is needed in two situations.
+So why work the long route once? Because each piece of the theorem becomes a number that is checkable against the table. The row share is then a quick check on a Bayes answer.
 
-The first is when the joint counts are not given. The word problems of [Bayes' theorem worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/) and the "offer" example of [Prior, likelihood, posterior and evidence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/) give rates, $P(E \mid H)$ and $P(H)$, and no table. The cells have to be built from those rates by the multiplication rule, and that construction, followed by a share, is Bayes' theorem.
+In database terms: with the rows, a `GROUP BY` on weather and play followed by one division is enough. Bayes' theorem is what remains when only per-class summaries were kept, such as "of the days they played, a third were sunny", and the rows are gone.
 
-The second is when there are many features. Suppose a fuller record of 14 days, with the same counts by weather, also notes the temperature (hot, mild or cool), the humidity (high or normal) and whether it was windy. A day is then described by four values, the weather (called outlook in that record) and these three, and there are $3 \times 3 \times 2 \times 2 = 36$ combinations of them. Before looking at the figure, guess how many of the 36 combinations 14 days can fill.
+## Practice: will they play in the snow?
 
-```figure
-combos
-Every combination of the four features: one block per outlook, the temperatures down the side in the same order in each block, and humidity and wind across the top. The 14 days of a fuller record fill 14 cells, no two in one cell, and 22 cells stay empty. Today, marked with a ring, falls in an empty cell.
-```
+Another player, 14 days, four kinds of weather. In the order recorded: sunny yes, rainy no, cloudy yes, sunny no, sunny yes, snowy no, rainy no, cloudy yes, sunny yes, snowy no, cloudy yes, rainy no, snowy no, snowy yes.
 
-The fuller record is the one week 5 works with. To answer for today, sunny, hot, normal humidity and calm, the row share needs the row for that combination, and no past day had it. No past day was both sunny and hot. With ten features of two values each there are $2^{10} = 1024$ combinations, and with 30 there are more than a billion, so with tens of features most combinations never occur in a record of realistic size, and those that do hold one or two days each.
+If it is snowy, will the player play? Try counting the table first.
 
-Bayes' theorem on its own does not get round this. Its likelihood would be $P(\text{sunny, hot, normal, calm} \mid Y)$, the share of yes days with exactly that combination, and the same missing cell makes it 0. The theorem helps once each feature can be counted on its own, given the class: the chance of sunny among yes days, of hot among yes days, and so on, each read from a small table like the weather table above. That step needs an assumption, conditional independence, which is the subject of [Conditional independence, and the product rule for features given the class](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/). Week 5's [Why Naive Bayes assumes conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/) builds the classifier from it.
+| Weather | Yes | No |
+| --- | --- | --- |
+| sunny | 3 | 1 |
+| rainy | 0 | 3 |
+| cloudy | 3 | 0 |
+| snowy | 1 | 3 |
+| total | 7 | 7 |
 
-## Will he play? Compare the numerators
+The row totals are 4, 3, 3, 4, adding to 14.
 
-Often the question is only whether he will play, not how likely it is. Before reading on, look back at the two answers, 0.6 and 0.4, and decide which of the numbers that went into them are needed for that decision.
+The priors are equal: $P(\text{yes}) = P(\text{no}) = \frac{7}{14}$. The likelihoods are $P(\text{snowy} \mid \text{yes}) = \frac{1}{7}$ and $P(\text{snowy} \mid \text{no}) = \frac{3}{7}$. The evidence is $P(\text{snowy}) = \frac{4}{14}$.
+
+$$
+\begin{aligned}
+P(\text{yes} \mid \text{snowy})
+  &= \frac{\frac{1}{7} \times \frac{7}{14}}{\frac{4}{14}} \\
+  &= \frac{1/14}{4/14} \\
+  &= \frac{1}{4} = 0.25
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+P(\text{no} \mid \text{snowy})
+  &= \frac{3/14}{4/14} \\
+  &= \frac{3}{4} = 0.75
+\end{aligned}
+$$
+
+Check: the snowy row has 1 yes out of 4 days.
+
+A full reply to "will they play?" gives both the probability and the decision. 0.25 against 0.75, so more likely not.
+
+A question may say "use Naive Bayes" with a single feature. The calculation is exactly the same. There is nothing to assume about features when there is only one.
+
+## A table already counted: loans by income
+
+38,000 people who took a loan, counted by income and by whether they defaulted (failed to repay as agreed). This is a different table from week 3's loan table by age.
+
+| Income | No default | Default |
+| --- | --- | --- |
+| low | 8,000 | 2,000 |
+| middle | 15,000 | 5,000 |
+| high | 7,000 | 1,000 |
+| total | 30,000 | 8,000 |
+
+Row totals are 10,000, 20,000, and 8,000, adding to 38,000.
+
+(i) $P(\text{no default} \mid \text{middle})$: condition on middle income, read its row. $\frac{15000}{20000} = 0.75$.
+
+(ii) $P(\text{middle} \mid \text{no default})$: condition on no default, read its column. $\frac{15000}{30000} = 0.5$.
+
+Same cell, two totals. Which event comes after "given" decides the total.
+
+Bayes' theorem goes from (ii) to (i):
+
+$$
+\frac{0.5 \times 30/38}{20/38} = \frac{15}{20} = 0.75
+$$
+
+## Comparing the numerators
+
+Often only the decision is wanted, not the probability itself.
+
+Which of the numbers behind 0.6 and 0.4 does the decision actually need?
 
 ```figure
 numerators
-The two numerators on a scale from 0 to 1, then each divided by P(sunny). Dividing makes both parts larger by the same factor, so the yes part stays the longer one.
+The numerators 3 over 14 and 2 over 14 on a scale, then each divided by the evidence. Both grow by the same factor, and the yes part stays the longer segment.
 ```
 
-Both answers are divided by the same $P(S)$. When two fractions share a positive denominator, the one with the larger numerator is the larger:
+Both posteriors divide by the same $P(S)$. For $b > 0$:
 
 $$
 \frac{a}{b} > \frac{c}{b} \;\Longrightarrow\; a > c
 $$
 
-The step needs $b > 0$, since dividing by a negative number would turn the inequality round. Here $a = \frac{3}{14}$, $c = \frac{2}{14}$ and $b = \frac{5}{14}$. Since $\frac{3}{14} > \frac{2}{14}$, he will play, and $P(S)$ never had to be found. Each numerator is the [joint probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/) of sunny and that class, written with a comma as $P(S, Y) = P(S \cap Y)$, so the decision comes down to the two counts of the sunny row, 3 against 2. The full formula, denominator included, is needed only when the probability itself is asked for.
+And the reverse holds too: $a > c$ gives $\frac{a}{b} > \frac{c}{b}$, which is the direction used here. (A negative $b$ would turn the inequality round, but probabilities are not negative.) Here $a = \frac{3}{14}$, $c = \frac{2}{14}$, $b = \frac{5}{14}$.
 
-This is the "proportional to" form from [Prior, likelihood, posterior and evidence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/) put to work: $P(h \mid D) \propto P(D \mid h)\,P(h)$ says that the posterior is the numerator times a factor that is the same for every class. Choosing the class with the largest posterior is called the maximum a posteriori rule, which week 5 defines in [The Naive Bayes classifier](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/). This is its simplest case: one feature, two classes.
+Since $\frac{3}{14} > \frac{2}{14}$, "play" is the choice, and $P(S)$ never needed to be found.
+
+Each numerator is the [joint probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/) of sunny and that class. In the comma form, $P(S, Y) = P(S \cap Y)$. So the decision comes down to two counts from the sunny row: 3 against 2.
+
+Comparing likelihoods alone is not enough. Here $P(S \mid Y) = \frac{3}{9} \approx 0.33$ and $P(S \mid N) = 0.4$: the larger likelihood points to no. But after multiplying by the priors, yes wins. In the snow example the priors are equal, so there the likelihoods alone would do.
+
+Equal numerators mean a tie: the data does not decide.
+
+The evidence is needed only when the probability itself is asked for.
+
+This is the ["proportional to" form](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/) in use: $P(h \mid D) \propto P(D \mid h)\,P(h)$. The posterior is the numerator times a scaling factor that is the same for every class. Picking the class with the largest posterior is the [maximum a posteriori (MAP) rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/), here in its simplest case of one feature and two classes. The [Naive Bayes classifier](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/) uses it.
+
+## When Bayes' theorem is needed
+
+### Joint counts not given
+
+In [word problems](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/) and in the ["offer" example](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/), only rates are given: $P(H)$ and $P(E \mid H)$ for each hypothesis $H$ and the evidence $E$, with no table of joint counts. The cells are built from the rates by the multiplication rule. That multiplication and then a share is exactly Bayes' theorem.
+
+Shares inside each class are not enough on their own; the priors are needed too. Sunny is $\frac{1}{3}$ of the yes days and $\frac{2}{5}$ of the no days. With 9 yes days to 5 no days, $P(Y \mid S) = 0.6$. But the same two shares with equally many yes and no days give $\frac{1/3}{1/3 + 2/5} = \frac{5}{11} \approx 0.455$, and the decision changes.
+
+### Many features
+
+A [fuller record](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/) of 14 days has the same weather counts, but also notes temperature (hot, mild, cool), humidity (high, normal), and wind (windy, calm). Weather is called outlook there. Each day has four values, giving $3 \times 3 \times 2 \times 2 = 36$ possible combinations.
+
+How many of those 36 can 14 days fill?
+
+```figure
+combos
+Every combination in a grid, three blocks by outlook, temperature down the side, humidity and wind across the top. The 14 days fill 14 cells with no two in the same cell; 22 cells are empty. Today, marked with a ring, falls in an empty cell.
+```
+
+Today is sunny, hot, normal humidity, calm. The row share needs past days with that exact combination. There are none: no past day was both sunny and hot.
+
+With ten features of two values, there are $2^{10} = 1024$ combinations. With 30, more than a billion. With tens of features, most combinations never occur in a record of realistic size, and those that do mostly hold only one or two days each.
+
+The plain theorem does not get round this. Its likelihood,
+
+$$
+P(\text{sunny, hot, normal, calm} \mid Y),
+$$
+
+is the share of yes days with exactly that combination. Same missing cell, so 0. Same for no days, giving 0 over 0 and no answer.
+
+What helps is counting each feature on its own given the class: sunny among yes days, hot among yes days, each from a small table like the one above. This needs an assumption: [conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/). The [Naive Bayes classifier](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/) is built on it, and the [reason it makes that assumption](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/) is exactly the combinatorial problem here.
+
+<details class="answers">
+<summary>Deeper: two features, when the cell is there</summary>
+
+With a few features and a full table, the row share still works. Suppose joint shares are given for $x_1$, $x_2$ and a class $y$, all of them 0 or 1, with eight shares adding to 1:
+
+| $x_1$, $x_2$ | $y = 0$ | $y = 1$ |
+| --- | --- | --- |
+| 1, 1 | 0.20 | 0.15 |
+| 1, 0 | 0.10 | 0.02 |
+| 0, 1 | 0.05 | 0.08 |
+| 0, 0 | 0.15 | 0.25 |
+
+What is the chance that $y = 1$ given $x_1 = 1$ and $x_2 = 0$? Read the "1, 0" row: $\frac{0.02}{0.10 + 0.02} = \frac{0.02}{0.12} = \frac{1}{6} \approx 0.167$. Shares of everyone in place of counts, same reading: cell over row total. The 0.02 is the chance of all three together, not the answer.
+
+</details>
 
 ## Which events are which
 
-Bayes' theorem, as stated in [Bayes' theorem: turning a conditional probability round](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/), has mutually exclusive events $E_1, \dots, E_n$ whose union contains an observed event $A$:
+The [theorem as stated](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/) uses $E_1, \dots, E_n$ that are mutually exclusive, whose union contains the observed event $A$, with all probabilities divided by above 0:
 
 $$
 P(E_i \mid A) = \frac{P(A \mid E_i)\,P(E_i)}{P(A)}
 $$
 
-and its denominator is the sum
-
 $$
-P(A) = \sum_j P(A \mid E_j)\,P(E_j)
+P(A) = \sum_{j=1}^{n} P(A \mid E_j)\,P(E_j)
 $$
 
-Week 3 called the same events $A_i$ and $B$. The $E_i$ are the events summed over in the denominator, the ones whose probabilities are wanted, and $A$ is the event that was seen. In the formula used here the sum runs over play, so $E_1 = Y$, $E_2 = N$ and $A = S$. The three weathers are also mutually exclusive, but they would be the $E_i$ only of the reverse question, how likely each weather was given that he played.
+The $E_i$ are the events summed over in the bottom, whose probabilities are wanted. $A$ is the event that was seen. Here $E_1 = Y$, $E_2 = N$, $A = S$. The week 3 posts call the same events $A_i$ and $B$.
 
-Yes and no are mutually exclusive, since on any one day he either played or did not, and between them they cover every day. That is what the law of total probability needs in the denominator. Sunny and yes are a different pair: they happened together on 3 days, so they are not mutually exclusive. They are also dependent, since $P(Y \mid S) = 0.6$ differs from $P(Y) = \frac{9}{14} \approx 0.64$, and on overcast days the link is stronger still. Being linked and being mutually exclusive are separate ideas ([Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/)).
+The three weathers are also mutually exclusive, but they would be the $E_i$ only in the reverse question: how likely was each weather given that they played? That gives $\frac{3}{9}$, $\frac{4}{9}$, $\frac{2}{9}$ down the yes column.
 
-The word "prior" is sometimes used loosely for all of the past data. The 14 days are the training data. As a named part of Bayes' theorem, the prior is only $P(Y)$ and $P(N)$, the chance of each class before the weather is known; the rest of the table supplies the likelihoods and the evidence.
+Yes and no are mutually exclusive: on one day the player plays or does not. Together they cover every day. This is what [total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/) needs.
+
+Sunny and yes happened together on 3 days, so they are not mutually exclusive. They are dependent in this record: $P(Y \mid S) = 0.6$ while $P(Y) = \frac{9}{14} \approx 0.643$. The link is stronger on overcast days, where $P(Y \mid \text{overcast}) = 1$ against 0.643. [Linked and mutually exclusive are separate ideas](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/).
+
+One more note on language. "Prior" is sometimes used loosely for all the past data. The 14 days are the [training data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/). The prior in Bayes' theorem is only $P(Y)$ and $P(N)$. The rest of the table gives likelihoods and evidence.
+
+## Symbols
+
+| Symbol | How to say it, what it means |
+| --- | --- |
+| $S$, $Y$, $N$ | "S", "Y", "N": the day is sunny; they played; they did not play |
+| $P(Y)$ | "probability of Y": prior, a column total over the grand total |
+| $P(S \mid Y)$ | "probability of S given Y": likelihood, a cell over its column total |
+| $P(S)$ | "probability of S": evidence, a row total over the grand total |
+| $P(Y \mid S)$ | "probability of Y given S": posterior, equal to a cell over its row total |
+| $P(S, Y)$ | "probability of S and Y": joint probability, a cell over the grand total; same as $P(S \cap Y)$ |
+| $n(S)$ | "n of S": number of days in $S$; $n$: all the days |
+| $E_i$, $A$ | "E i", "A": the classes summed over; the event observed |
 
 ## What to remember
 
-- On a table of counts, each piece of Bayes' theorem is a count over a count: a column total over the grand total for the prior, a cell over a column total for the likelihood, a row total over the grand total for the evidence.
-- The procedure: raw rows, frequency table, row and column totals, then the formula.
-- Bayes' theorem on a full table gives the row share, $\frac{n(S \cap Y)}{n(S)}$, because the class total and the grand total cancel. Here $P(Y \mid S) = \frac{3}{5} = 0.6$ and $P(N \mid S) = \frac{2}{5} = 0.4$.
-- The theorem is needed when only rates such as $P(E \mid H)$ and $P(H)$ are known, and, with one more assumption, when there are many features and most combinations of their values never occur.
-- To choose a class, compare the numerators $P(S \mid \text{class})\,P(\text{class})$: the denominator is shared and positive. Compute it only when the probability itself is asked for.
-- In $P(E_i \mid A)$, the $E_i$ are the classes summed over and $A$ is what was observed. Mutually exclusive and dependent are different ideas.
+- With classes in the columns: prior is column total over grand total, likelihood is cell over column total, evidence is row total over grand total.
+- Steps: raw rows, frequency table, totals, formula.
+- On a full table Bayes gives the row share, $\frac{n(S \cap Y)}{n(S)}$: the class total and grand total cancel. $P(Y \mid S) = \frac{3}{5}$, $P(N \mid S) = \frac{2}{5}$.
+- The event after "given" picks the row or column to divide by.
+- The theorem is needed when only the rates $P(E \mid H)$ and $P(H)$ are known for each $H$, or with one more assumption, for many features, where most combinations never occur.
+- Choosing a class: compare the numerators, likelihood times prior. They share a positive denominator. Work it out only when the probability itself is asked for.
+- In $P(E_i \mid A)$: the $E_i$ are the classes, $A$ is the observation. Mutually exclusive and dependent are different ideas.
 
 ## Test yourself
 
-1. From the table, find $P(Y \mid R)$ and $P(N \mid R)$ for a rainy day, once with Bayes' theorem and once from the rainy row. Check that both routes agree.
-2. Find the error: "Given that he played, the sample space is the 9 yes days, and sunny has 5 days, so $P(S \mid Y) = \frac{5}{9}$."
-3. Without finding any denominator, decide whether he plays on an overcast day and on a rainy day. Write down the two numerators each time.
-4. A clinic's records give only rates: 2 percent of patients have a condition, a test is positive for 95 percent of those who have it and for 10 percent of those who do not. Can the answer to "how likely is the condition, given a positive test?" be read as a row share, or is Bayes' theorem needed? Find the probability.
-5. From week 2: test whether sunny and yes are independent events by comparing $P(S \cap Y)$ with $P(S)\,P(Y)$.
-6. Draw the 3 by 2 table with its row and column totals from memory, and box the two numbers whose ratio is $P(S \mid N)$.
+1. Main table: find $P(Y \mid R)$ and $P(N \mid R)$ for a rainy day $R$, by Bayes' theorem and from the rainy row.
+
+2. Find the error: "Given that they played, the sample space is the 9 yes days, and sunny has 5 days, so $P(S \mid Y) = \frac{5}{9}$."
+
+3. Without working out the evidence: does the player play on an overcast day? On a rainy day? Find both numerators each time.
+
+4. A clinic has these rates: 2 percent of patients have a condition. The test is positive for 95 percent of those with it, and 10 percent of those without. Can "how likely is the condition, given a positive test?" be read as a row share, or is Bayes' theorem needed? Find the answer.
+
+5. Are sunny and yes independent? Compare $P(S \cap Y)$ with $P(S)\,P(Y)$.
+
+6. From memory: draw the 3 by 2 table with totals. Box the two numbers whose ratio is $P(S \mid N)$.
+
+7. 15 customers, the promotion each saw, and whether they bought. Email: yes, no, yes, yes, no, yes. Social media: no, yes, no, no, yes. TV ad: yes, yes, yes, no. A customer saw the social media promotion. Find the chance of a purchase by Bayes' theorem, check with the row, and say: buy or not?
+
+8. Main table: what is the chance the player plays on a day that is not overcast? Is it $1 - 1 = 0$?
+
+9. Of all workers, 50 percent have a retirement plan, 60 percent have health insurance, and 49 percent have both. Find the chance of insurance given a plan, the chance of a plan given insurance, and the chance of no insurance given a plan. Is Bayes' theorem needed?
 
 > **Answers.**
 >
-> 1. Bayes: $P(R \mid Y) = \frac{2}{9}$, $P(R \mid N) = \frac{3}{5}$ and $P(R) = \frac{5}{14}$. The numerators are $\frac{2}{9} \times \frac{9}{14} = \frac{2}{14}$ and $\frac{3}{5} \times \frac{5}{14} = \frac{3}{14}$, so $P(Y \mid R) = \frac{2}{5} = 0.4$ and $P(N \mid R) = \frac{3}{5} = 0.6$. The rainy row has 2 yes and 3 no out of 5: the same 0.4 and 0.6.
-> 2. The 5 is the sunny total over both classes. Inside the 9 yes days, 3 are sunny, so $P(S \mid Y) = \frac{3}{9}$.
-> 3. Overcast: $\frac{4}{9} \times \frac{9}{14} = \frac{4}{14}$ for yes against $0 \times \frac{5}{14} = 0$ for no, so he plays. Rainy: $\frac{2}{14}$ for yes against $\frac{3}{5} \times \frac{5}{14} = \frac{3}{14}$ for no, so he does not play.
-> 4. There is no table of joint counts, only rates, so Bayes' theorem is needed (building a table of imagined patients from the rates is the same calculation). The numerator is $0.02 \times 0.95 = 0.019$, the denominator adds $0.98 \times 0.10 = 0.098$ to it, and $\frac{0.019}{0.117} \approx 0.162$.
-> 5. $P(S \cap Y) = \frac{3}{14} \approx 0.214$ and $P(S)\,P(Y) = \frac{5}{14} \times \frac{9}{14}$, which is $\frac{45}{196} \approx 0.230$. They differ, so the events are dependent, though only slightly.
-> 6. Rows sunny 2, 3 (total 5), overcast 0, 4 (4), rainy 3, 2 (5); column totals 5 and 9; grand total 14. $P(S \mid N)$ is the sunny and no cell, 2, over the no column total, 5.
+> 1. $P(R \mid Y) = \frac{2}{9}$, $P(R \mid N) = \frac{3}{5}$, $P(R) = \frac{5}{14}$. Numerators: $\frac{2}{9} \times \frac{9}{14} = \frac{2}{14}$ and $\frac{3}{5} \times \frac{5}{14} = \frac{3}{14}$. Posteriors: $\frac{2}{5} = 0.4$ and $\frac{3}{5} = 0.6$. Row: 2 yes and 3 no out of 5, same answers.
+>
+> 2. 5 is the sunny total over both classes. Inside the 9 yes days, only 3 are sunny. The correct answer is $\frac{3}{9}$.
+>
+> 3. Overcast: $\frac{4}{9} \times \frac{9}{14} = \frac{4}{14}$ for yes, $0 \times \frac{5}{14} = 0$ for no. Plays. Rainy: $\frac{2}{14}$ for yes, $\frac{3}{14}$ for no. Does not play.
+>
+> 4. No joint counts are given, so Bayes' theorem is needed. (Building a table of imagined patients from the rates is the same calculation.) Numerator for the condition: $0.02 \times 0.95 = 0.019$. The other numerator: $0.98 \times 0.10 = 0.098$. Total: $0.117$. Posterior: $\frac{0.019}{0.117} \approx 0.162$.
+>
+> 5. $P(S \cap Y) = \frac{3}{14} \approx 0.214$. $P(S)\,P(Y) = \frac{5}{14} \times \frac{9}{14}$, which is $\frac{45}{196} \approx 0.230$. They differ, so the events are dependent in this record, though only slightly.
+>
+> 6. No column: sunny 2, overcast 0, rainy 3, total 5. Yes column: 3, 4, 2, total 9. Grand total 14. $P(S \mid N)$ is the 2 in the sunny-and-no cell, over the 5 at the foot of the no column.
+>
+> 7. Totals: 9 yes, 6 no. Email: 4 yes, 2 no. Social media: 2 yes, 3 no. TV: 3 yes, 1 no. $P(\text{social} \mid \text{yes}) = \frac{2}{9}$, prior $\frac{9}{15}$, evidence $\frac{5}{15}$. Numerator: $\frac{2}{9} \times \frac{9}{15} = \frac{2}{15}$. Posterior: $\frac{2/15}{5/15} = \frac{2}{5} = 0.4$. Row check: 2 yes of 5 social media customers. Not buying is 0.6, so more likely no purchase.
+>
+> 8. "Not overcast" covers two rows: sunny and rainy, 10 days, 5 played. $\frac{5}{10} = 0.5$. It is not $1 - 1 = 0$. The "$1$ minus" rule works for the other class under the same condition ($P(N \mid \text{overcast}) = 0$), not for the opposite condition.
+>
+> 9. No, Bayes' theorem is not needed: the chance of both is given directly. Insurance given a plan: $\frac{0.49}{0.50} = 0.98$. A plan given insurance: $\frac{0.49}{0.60} \approx 0.817$. No insurance given a plan: $1 - 0.98 = 0.02$.
 
 ## Figures
 
@@ -287,7 +486,7 @@ The word "prior" is sometimes used loosely for all of the past data. The 14 days
 ```
 
 ```html figure=bayesroute
-<svg viewBox="0 0 300 192" role="img" aria-label="The table of counts with the yes column boxed. Below it, three steps: 3 of the 9 yes days are sunny, so P(sunny given yes) is 3/9; times P(yes), 9/14, gives 3/14; over P(sunny), 5/14, gives 0.6.">
+<svg viewBox="0 0 300 198" role="img" aria-label="The table of counts with the yes column boxed. Below it, three steps: 3 of the 9 yes days are sunny, so P(sunny given yes) is 3/9; times P(yes), 9/14, gives 3/14; over P(sunny), 5/14, gives 0.6.">
   <style>.bayesroute-box { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }</style>
   <rect class="bayesroute-box" x="176" y="28" width="44" height="78" rx="3"/>
   <text class="fig-note" x="130" y="20" text-anchor="middle">no</text><text class="fig-text" x="198" y="20" text-anchor="middle">yes</text><text class="fig-note" x="262" y="20" text-anchor="middle">total</text>
@@ -304,7 +503,7 @@ The word "prior" is sometimes used loosely for all of the past data. The 14 days
 ```
 
 ```html figure=rowshare
-<svg viewBox="0 0 300 136" role="img" aria-label="The same table of counts with the sunny row boxed: 2 no, 3 yes, 5 in all. 3 of the 5 sunny days are yes days, so P(yes given sunny) is 3/5, which is 0.6.">
+<svg viewBox="0 0 300 142" role="img" aria-label="The same table of counts with the sunny row boxed: 2 no, 3 yes, 5 in all. 3 of the 5 sunny days are yes days, so P(yes given sunny) is 3/5, which is 0.6.">
   <style>.rowshare-box { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }</style>
   <rect class="rowshare-box" x="4" y="28" width="292" height="20" rx="3"/>
   <text class="fig-note" x="130" y="20" text-anchor="middle">no</text><text class="fig-note" x="198" y="20" text-anchor="middle">yes</text><text class="fig-note" x="262" y="20" text-anchor="middle">total</text>
