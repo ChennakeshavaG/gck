@@ -1,48 +1,79 @@
 ---
-title: "[Draft] Same mean, median and mode, different data"
+title: "Same mean, median and mode, different data"
 date: 2026-10-24
-description: "Two small data sets whose mean, median and mode are all 5, how far their values reach from that centre, why equal measures do not make a set symmetric, and the measures of spread that tell such sets apart."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Two groups of nine values share the same mean, median and mode, yet look nothing alike. Why the centre is not the whole story."
 ---
 
-The mean, the median and the mode each give one number for where the values of a column sit. Much of machine learning also needs to know how far the values reach from that centre: z-score standardization measures each value's distance from the mean in standard deviations, the typical distance of the values from their mean ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)), and the 3 sigma rule flags a value by how many standard deviations it lies from the mean ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)). Two groups of nine values show why the centre alone cannot say this.
+## Why the centre is not enough
 
-## Two groups of nine values
+The [mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) (total divided by count), the [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) (middle value of the sorted data) and the [mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/) (value that turns up most often) each give one number for where a column's values sit. That is useful, but it is often not enough.
 
-The values of each group are listed in the order they were recorded; the position in the list carries no meaning.
+Think about two services, both with a median response time of 50 ms. One answers every request in 40 to 60 ms. The other takes anywhere from 1 ms to 2 seconds. The median alone cannot tell them apart, because the median says where the middle request lies and nothing about how far the slowest requests are from it.
+
+What is missing is a sense of how far the values reach from that centre. Machine learning needs this regularly. [Z-score standardization](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) expresses each value's distance from the mean, counted in standard deviations (a standard deviation is the typical distance of the values from their mean). The [three-sigma rule](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) flags a value that lies more than three standard deviations from the mean. Both depend on knowing how spread out the data are, not only where the centre is.
+
+Two small groups of nine values will make the gap concrete.
+
+## Two groups, three measures
+
+Here are the two groups, written in the order they were recorded (the position carries no meaning):
 
 - Group 1: 2, 8, 5, 3, 7, 8, 5, 2, 5
 - Group 2: 1, 15, 5, 5, 6, 3, 5, 2, 3
 
-Before reading the figure, work out the mean, the median and the mode of each group. As a reminder from the earlier posts: the [mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) is the total divided by the count, the [mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/) is the value that turns up most often, and the [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) is the value in position $\frac{n+1}{2}$ once the data are sorted.
+Before reading on, try to find the mean, the median and the mode of each group.
+
+A few one-line reminders. The [mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) is the total divided by the count. The [mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/) is the value that appears most often. The [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) is the middle value once the data are sorted; for an odd count $n$, the median sits at position $(n+1)/2$. Here that is $(9+1)/2 = 5$, the 5th value.
+
+The figure below works through every step for both groups at once: sort, find the mode, find the median, then compute the mean.
 
 ```figure
 measures
-The three measures of both groups, step by step. Each step gives the same answer for both: the mode, the median and the mean are all 5.
+Both groups, step by step: sort, find the mode, find the median, compute the mean.
 ```
 
-By these three numbers the two groups are the same.
+The result is the same in every case. The mode is 5, appearing three times in each group, with no other value appearing more than twice. The median is 5, the 5th of the nine sorted values. The mean is 5, because both totals are 45, and $45/9 = 5$.
 
-## What differs: how far the values reach
+By these three numbers, the two groups are identical.
+
+## What the numbers hide
+
+The three measures agree, so what is different about the two groups? Try to answer before looking at the dot plots below.
 
 ```figure
 groups
-The two groups as dot plots on the same scale, one above the other, with their shared centre at 5. Group 1 stays within 3 of it on both sides. Group 2 has one value, 15, that lies 10 above it.
+Dot plots of both groups on the same scale, with the centre at 5 and the distance to each furthest value marked.
 ```
 
-The two dot plots look different, although their three measures are the same. Group 1 is compact: every value lies between 2 and 8, at most 3 from the centre on either side. Group 2 is more spread out, or dispersed. Eight of its values lie between 1 and 6, close to 5, and one value, 15, lies 10 above the centre, far from the rest. That makes the 15 an outlier: a value far from the rest, which may be an error or a true case, and only checking tells which ([Data quality, noise and outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)).
+Group 1 is compact. Every value falls between 2 and 8, at most 3 from the centre on either side.
 
-The mean, the median and the mode say where the middle of the data is. They say nothing about how far the values lie from it, so two groups with all three measures equal can still be very different data. Two services can have the same median latency when one answers every request in 40 to 60 ms and the other takes anywhere from 1 ms to 2 seconds.
+Group 2 is more spread out (also called dispersed). Eight of its values fall between 1 and 6, but one value, 15, sits 10 above the centre. That 15 is an [**outlier**](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/), a value far from the rest. Whether it is an error or a true observation, only checking the source can tell.
 
-## Equal measures do not make a set symmetric
+The mean, the median and the mode describe where the middle is. They say nothing about how far the values lie from it. All three can be equal and the data can still look very different.
 
-Equal mean, median and mode suggest a symmetric set, since the three measures meet at the centre of a symmetric set ([Symmetric and skewed data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/)). A set is symmetric when one side is a mirror image of the other: for every value a given distance below the centre there is one the same distance above it. The table lists how far each value lies from 5, leaving out the three values that sit on it.
+## Equal measures do not prove symmetry
+
+It is tempting to conclude that because all three measures are equal, both groups must be symmetric. The temptation comes from a real rule: in a [symmetric distribution with a single mode, the mean, the median and the mode meet at the centre](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/). But the rule runs in one direction only.
+
+A set is **symmetric** when one side is a mirror image of the other: for every value a given distance below the centre, there is one the same distance above it. Are both groups symmetric? Look at the distances from 5, leaving out the three values equal to 5 in each group:
 
 | Group | Below 5, by | Above 5, by |
-| --- | --- | --- |
-| group 1 | 3, 3, 2 | 2, 3, 3 |
-| group 2 | 4, 3, 2, 2 | 1, 10 |
+|---|---|---|
+| 1 | 3, 3, 2 | 2, 3, 3 |
+| 2 | 4, 3, 2, 2 | 1, 10 |
 
-Group 1 is an exact mirror image about 5. Group 2 is not: the 15 lies 10 above the centre, and no value lies 10 below it. Its one far value is on the right, so group 2 leans to the right. The sample skewness, the single number for skew met in [Symmetric and skewed data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/), agrees. Its sign is the sign of the sum of the cubed deviations (each value minus the mean, cubed). For group 2 the deviations are $-4, -3, -2, -2$ below 5 and $1, 10$ above it. Their cubes, below then above, and the sum are:
+Group 1 is an exact mirror image about 5. The distances below (3, 3, 2) match the distances above (2, 3, 3).
+
+Group 2 is not symmetric. The 15 is 10 above the centre, and nothing is 10 below it. Its one far value is on the right, so it leans right.
+
+How does the mean still come out at 5 in group 2? The distances below the centre add to $4+3+2+2 = 11$. The distances above add to $1+10 = 11$. They balance: four values close by on one side against one near and one far on the other. That is a balance of totals, not a mirror image.
+
+### Checking with sample skewness
+
+[Sample skewness](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/) gives a single number for how skewed a set is. Its sign is the sign of the sum of the cubed deviations, where each deviation is the value minus the mean. Cubing keeps the sign (negative stays negative, positive stays positive) and makes a value far from the centre count much more than one close to it.
+
+For group 2, the deviations below the mean are $-4, -3, -2, -2$ and the deviations above it are $1, 10$. The three values equal to 5 have deviation 0 and add nothing. Cubing:
 
 $$
 \begin{aligned}
@@ -52,18 +83,24 @@ $$
 \end{aligned}
 $$
 
-The three values equal to 5 add nothing. The sum is positive, and a positive sum means a right skew (positive). For group 1 the cubes cancel in pairs and add up to 0.
+The sum is positive, which means right skew (also called positive skew). The single 10-above deviation, when cubed to 1000, overwhelms all four negative cubes combined.
 
-The rule that a symmetric set with one peak has mean = median = mode works in one direction only. Equal measures do not prove that a set is symmetric: group 2 has all three equal to 5 and is still skewed to the right. To see the shape, draw the data or compare its two sides.
+For group 1, the cubes cancel in pairs, and the sum is 0, as it is in every symmetric set.
+
+The rule is one-directional. A symmetric set with a single mode has mean equal to median equal to mode. The reverse does not hold: group 2 has all three at 5 and is skewed right.
+
+There is a simpler formula for skew: $(\text{mean} - \text{mode})$ divided by the standard deviation. For group 2 this gives 0, because the mean and the mode are both 5. It misses the skew entirely, because it looks only at the measures of the centre. To see the shape of the data: draw it, or compare its two sides.
 
 ## Measures of spread
 
+How far do the values lie from the centre? A **measure of variability** (also called a measure of **dispersion** or of **spread**) is a single number that says how spread out the values are.
+
+The simplest measure of spread is the **range**: the largest value minus the smallest.
+
 ```figure
 ranges
-The range of each group on the same axis: 6 for group 1 and 14 for group 2.
+The range of each group drawn on the same axis.
 ```
-
-The question left open is how far the values lie from the centre. A number that answers it is a **measure of variability**, also called a measure of **dispersion** or of **spread**. The simplest is the **range**, the largest value minus the smallest. For the two groups:
 
 $$
 \begin{aligned}
@@ -72,40 +109,52 @@ $$
 \end{aligned}
 $$
 
-Group 2's range is more than twice group 1's, which is the difference the dot plots show. The mean, the median and the mode are 5 for both groups, so none of the three can tell them apart. The range uses only the two extreme values, so the single 15 sets most of group 2's range.
+14 is more than twice 6. The difference the dot plots show is now a number. The mean, the median and the mode could not give it.
 
-Four measures of spread follow in week 2, which starts from these same two groups:
+The range has a weakness: only the two extreme values count. The single 15 sets most of group 2's range. Without it, the values run from 1 to 6, and the range would be 5.
 
-- the **range**, as above;
-- the **variance**, the average squared distance of the values from their mean ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/));
-- the **standard deviation**, the square root of the variance, the typical distance of the values from their mean ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/));
-- the **quartile deviation**, built from the quartiles, the cut points that split the sorted values into four equal groups ([The median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/)).
+Four measures of spread are in common use (others exist). Each is built in full in week 2, which starts from these same two groups:
+
+- [**Range**](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/): largest value minus smallest, as above.
+- [**Variance**](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/): the [average of the squared distances](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) of the values from their mean. For a sample, the division is by one less than the count; the reason comes in week 2.
+- [**Standard deviation**](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/): the square root of the variance. It gives the typical distance of the values from their mean, in the same units as the data.
+- [**Quartile deviation**](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/): half the distance between the first and third quartile. The [quartiles](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) are the three cut points that split the sorted values into four parts with equal counts.
 
 ## What to remember
 
-- The mean, the median and the mode give the centre of a data set. They say nothing about how far the values reach from it.
-- Two groups with mean, median and mode all equal to 5 can be very different: group 1 stays within 3 of 5, group 2 has a value 10 above it.
-- A symmetric set with one peak has mean = median = mode, but equal measures do not prove symmetry. Group 2 is skewed to the right.
-- A measure of variability (dispersion, spread) says how far the values lie from the centre. The range, the largest value minus the smallest, is 6 for group 1 and 14 for group 2.
-- Week 2 takes up four measures of spread: the range, the variance, the standard deviation and the quartile deviation.
+- The mean, the median and the mode describe the centre. They say nothing about how far the values reach from it.
+- Group 1 stays within 3 of 5. Group 2 has a value 10 above it. All three measures are 5 in both.
+- A symmetric set with a single mode has mean equal to median equal to mode. Equal measures do not prove symmetry. Group 2 is skewed right.
+- A measure of variability (dispersion, spread) says how spread out the values are. The range, largest minus smallest, is 6 for group 1 and 14 for group 2.
+- Next, week 2: range, variance, standard deviation and quartile deviation, built in full.
 
 ## Test yourself
 
-1. Find the mean, the median, the mode and the range of 3, 4, 4, 5, 5, 5, 6, 6, 7. Is the set symmetric?
+1. For the values 3, 4, 4, 5, 5, 5, 6, 6, 7: find the mean, median, mode and range. Is the set symmetric?
+
 2. Find the error: "The mean, the median and the mode are all 5, so the data are symmetric."
-3. Change two values of group 1 so that its mean, median and mode stay 5 and its range becomes 10. Is the new set symmetric?
-4. In group 2 the 15 is replaced by 24. Which of the mean, the median, the mode and the range change, and to what?
-5. Two services both have a median response time of 50 ms. Which kind of measure would show that one of them sometimes takes seconds, and why can the median not show it?
-6. Sketch the two groups as dot plots on one axis from memory. Mark the centre and the range of each.
+
+3. Change two values of group 1 so that the mean, median and mode stay at 5 and the range becomes 10. Is the new set symmetric?
+
+4. Take group 2 but replace the 15 with 24. Which of the mean, median, mode and range change, and to what?
+
+5. Two services both have a median response time of 50 ms. What kind of measure shows that one of them sometimes takes seconds, and why can the median not?
+
+6. From memory, sketch both groups as dot plots on one axis. Mark the centre and each range.
 
 > **Answers.**
 >
-> 1. The total is 45, so the mean is $45/9 = 5$. The 5th of the nine sorted values is 5, so the median is 5, and 5 appears three times, so the mode is 5. The range is $7 - 3 = 4$. The distances below 5 are 2, 1, 1 and above it 1, 1, 2, so the set is a mirror image about 5 and symmetric.
-> 2. Equal measures do not prove symmetry. Group 2 has all three equal to 5, yet its 15 lies 10 above the centre with no value 10 below it, so it is skewed to the right.
-> 3. One answer: change a 2 to 0 and an 8 to 10, which gives 0, 2, 3, 5, 5, 5, 7, 8, 10. The total stays 45, so the mean is 5; the 5th sorted value is 5; 5 still appears three times; the range is $10 - 0 = 10$. Changing only one value would change the total and so the mean. The new set is still symmetric: the distances on each side are 5, 3, 2.
-> 4. The total becomes 54, so the mean rises to $54/9 = 6$. The sorted values are 1, 2, 3, 3, 5, 5, 5, 6, 24, so the median stays 5 and the mode stays 5. The range grows to $24 - 1 = 23$. The mean and the range use the size of the extreme value; the median and the mode do not.
-> 5. A measure of spread, such as the range or the standard deviation. A median says where the middle request lies, and nothing about how far the slowest requests are from it.
-> 6. Group 1: dots from 2 to 8, three of them at 5, and a range from 2 to 8. Group 2: eight dots from 1 to 6, three of them at 5, one dot far out at 15, and a range from 1 to 15. One centre line at 5 serves both.
+> 1. Total 45, mean $45/9 = 5$. The 5th value is 5, so the median is 5. The value 5 appears three times, so the mode is 5. Range: $7 - 3 = 4$. Distances below: 2, 1, 1. Distances above: 1, 1, 2. Mirror image, so symmetric.
+>
+> 2. Equal measures do not prove symmetry. Group 2 has all three at 5, yet the 15 is 10 above the centre with nothing 10 below it. It is skewed right.
+>
+> 3. One answer: change a 2 to 0 and an 8 to 10, giving 0, 2, 3, 5, 5, 5, 7, 8, 10. The total is still 45, so the mean is 5. The 5th value is still 5. The value 5 still appears three times. The range is $10 - 0 = 10$. Changing only one value would change the total and therefore the mean. This set is still symmetric: distances 5, 3, 2 on each side.
+>
+> 4. Total becomes 54, so the mean is $54/9 = 6$. Sorted: 1, 2, 3, 3, 5, 5, 5, 6, 24. The 5th value is 5, so the median is unchanged. The value 5 still appears three times, so the mode is unchanged. The range is $24 - 1 = 23$. The mean and the range use the size of the extreme value; the median and the mode do not.
+>
+> 5. A measure of spread, such as the range or the standard deviation. The median says where the middle request lies and nothing about how far the slowest requests are from it.
+>
+> 6. Group 1: dots at 2, 2, 3, 5, 5, 5, 7, 8, 8 on an axis from about 0 to 16. Range from 2 to 8. Group 2: dots at 1, 2, 3, 3, 5, 5, 5, 6 and one far out at 15. Range from 1 to 15. One centre line at 5 for both.
 
 ## Figures
 
