@@ -6,7 +6,7 @@ ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 
 [Week 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/) looked at the network as a whole: what deep learning is, the families of network, how any model learns from its error, and why some data needs a deep network. This week looks at a single neuron up close.
 
-You will see what it computes, the line it draws in the input space, how it learns that line from its mistakes, and the small problem (XOR) that proves one line is not enough. A hidden layer with a nonlinear activation function bends the boundary and solves it.
+You will see what it computes, the line it draws in the input space, how it learns that line from its mistakes, and the small problem (XOR) that proves one line is not enough. A hidden layer with a nonlinear activation function bends the boundary and solves it. The last post, [Building a small network by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/06-building-a-network-by-hand/), finds the weights of such networks without training.
 
 Every network in this subject is built from this one unit, so its weights, bias and activation function come first. The week assumes the straight line, the cost function and gradient descent from [Introduction to Machine Learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/); each post gives a short reminder and a link where needed.
 
@@ -28,6 +28,7 @@ Read the pages in order. [Week 3](/library/ai-ml-course/semester-1/deep-neural-n
 - Show that linear layers in a chain collapse into one.
 - Say what an activation function is; compute the step, sigmoid, tanh and ReLU at a few values.
 - Solve XOR with two hidden neurons set by hand; say where each corner lands in the hidden space.
+- Build a small network by hand from a truth table, a logical expression or a region of the plane, and count its neurons and layers.
 - Tell a parametric from a non-parametric model; say when a network is worth its cost.
 
 ## If your class notes say something else
@@ -50,11 +51,11 @@ This is session 2 of the mid-semester syllabus (sessions 1 to 8, closed book) an
 
 **Running the perceptron rule by hand** (5 of 7 papers). One epoch over a small table, or one step on one row. For each row write $z$, the output, the change, and the new weights, then carry them to the next row. After the epoch, check all rows. Common traps: updating a row that is already right, forgetting the bias, using old weights for the next row, and treating $z = 0$ as class 0 when the paper says $z \ge 0$. On XOR or XNOR the rule never settles.
 
-**Building a network by hand** (5 of 7, none of the two newest). Three forms appear:
+**Building a network by hand** (5 of 7, none of the two newest). [Building a small network by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/06-building-a-network-by-hand/) teaches the method step by step, with worked cases. Three forms appear:
 
-- From a truth table: one hidden neuron for each row whose output is 1, and an OR at the output. For a row neuron, use weight 1 where the row has a 1, weight $-1$ where it has a 0, and bias $0.5$ minus the number of 1s. It fires on that row only. The XOR network in the last post is a close relative: its hidden neurons are OR and AND, and the output combines them.
-- XOR of $n$ inputs: $2^{n-1}$ hidden neurons and one output with one hidden layer, or a chain of two-input XORs with $3(n-1)$ perceptrons. Say which construction the count is for. The marked answers in the papers do not all agree.
-- A rectangle in the plane: one hidden neuron per side, and an AND at the output.
+- From a truth table: one hidden neuron for each row whose output is 1, and an OR at the output. For a row neuron, use weight 1 where the row has a 1, weight $-1$ where it has a 0, and bias $0.5$ minus the number of 1s. It fires on that row only. The XOR network in [How hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/) is a close relative: its hidden neurons are OR and AND, and the output combines them.
+- XOR of $n$ inputs: $2^{n-1}$ hidden neurons and one output with one hidden layer, or two-input XORs joined together with $3(n-1)$ perceptrons, if an input may skip layers. Joined in pairs they take $2\lceil \log_2 n \rceil$ layers, and one after another $2(n-1)$. Say which construction the count is for. The marked answers in the papers do not all agree.
+- A rectangle in the plane: one hidden neuron per side, and an AND at the output. Put one inside point into every side to check its signs.
 
 **Why one perceptron cannot learn some data** (4 of 7, all of the newest four). One straight line, the two classes on opposite corners, so no weights and no learning rate work. A hidden layer helps only with a nonlinear activation.
 

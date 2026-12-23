@@ -533,3 +533,48 @@ Read against the other weeks' maps. Decisions taken here, binding on writers:
 
 - No new sample post: the subject's voice was approved on week 1 post 01.
 - Post 05's XOR network set by hand stays here; week 6 links back to it.
+
+## Added 2026-12-23: post 06
+
+### 06-building-a-network-by-hand.md: "Building a small network by hand"
+
+Date 2026-11-01, as post 05. Not taught in class: no transcript range and no slide. Added because
+5 of 7 past mid-sem papers ask it (`past-papers/working_folder/revision/skills.md`, topic 1) and no
+post teaches the method. The post says nothing of papers or class. It uses its own examples, never
+a paper's. Every number below was checked by script on every row, or on a grid of points for the
+regions.
+
+Kept in step with posts 01 to 05: step gives 1 when $z \ge 0$ (exactly 0 gives 1), the bias $b$ is
+added, inputs are $x_1 \dots x_d$ ($d$ inputs), outputs of hidden neurons are $h$, "fires" means
+gives 1, depth counts the hidden layers and the output layer (week 1 post 01).
+
+- Headings:
+  1. What problem this solves. Post 04: some tables need more than one line. Post 05: one hidden
+     layer solves XOR, with weights that were simply given. Here: how to find such weights.
+  2. One neuron as a gate. Everyday start: a car's seat belt buzzer (engine on AND belt not
+     fastened). Method: weight 1 for a plain input, $-1$ for a negated one, 0 for one that does not
+     matter; list the sums; put the cut halfway across the gap; bias = minus the cut. General
+     biases for AND and OR with NOTs, for any number of inputs. NAND and NOR by turning the signs.
+     Figure `cuts`.
+  3. Inputs $-1$ and $1$. Same weights, new sums, so a new bias. Table of both biases. Figure `cuts`,
+     third line.
+  4. Any truth table. One hidden neuron per row that gives 1, then an OR. Worked on three inputs,
+     rows 001, 100, 110. First a check that one neuron cannot do it. Figure `rownet`. Depth, width.
+  5. Fewer neurons. Rows that differ in one input combine (100 and 110). Few zeros: one neuron per
+     0 row, then an AND. "At least k" in one neuron (majority of three).
+  6. A logical expression, layer by layer. $(x_1 \text{ OR } x_2)$ AND NOT $(x_2 \text{ AND } x_3)$,
+     then one with three levels, where an input has to wait a layer.
+  7. A region of the plane. An edge is a neuron; the side is settled by one inside point; a convex
+     region is an AND. Triangle (1, 1), (5, 1), (3, 5). Figure `edges`. Then an L shape: two
+     rectangles, two ANDs, an OR. Figure `union`.
+  8. XOR of $n$ inputs. A hall light with $n$ switches. One hidden layer, one neuron per row:
+     $2^{n-1} + 1$. Two-input XORs joined: $3(n-1)$, layers $2\lceil \log_2 n \rceil$ in pairs,
+     $2(n-1)$ in a row. Figure `xortree`. Deeper: the two smaller networks, and why each count
+     belongs to its construction.
+  9. Checking the network; common mistakes.
+  10. Symbols; what to remember; Test yourself.
+- Figures: `cuts`, `rownet`, `edges`, `union`, `xortree`.
+- Links: posts 02, 03, 04, 05; `dnn/week-01/01` (depth).
+
+Shared terms added: convex region (06), XOR of $n$ inputs or odd parity (06). Width is defined in
+`dnn/week-06/06-depth-width-and-training-in-practice`; this post gives it in one line.

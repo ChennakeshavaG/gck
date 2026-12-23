@@ -170,6 +170,23 @@ of the course explains them.
 | concept, positive and negative example | A target function with a yes or no answer; a row whose answer is yes, or no |  | ml/week-03/08-the-words-of-the-textbook |
 | version space | The hypotheses of the hypothesis space that no training example has ruled out yet |  | ml/week-03/08-the-words-of-the-textbook |
 | inductive learning hypothesis | The assumption that a hypothesis which fits enough training examples well will also fit unseen ones |  | ml/week-03/08-the-words-of-the-textbook |
+| root node, internal node, leaf node, branch | The first question of a tree; a later question; an end that names a class; the line for one result of a question |  | ml/week-07/01-what-a-decision-tree-is |
+| depth (of a tree) | The most questions on any path from root to leaf |  | ml/week-07/01-what-a-decision-tree-is |
+| pure node, majority rule (majority voting) | A node whose rows are all one class; a mixed leaf answers with the most common class of its rows |  | ml/week-07/01-what-a-decision-tree-is |
+| greedy algorithm | One that takes the best choice at this moment and never goes back to change it |  | ml/week-07/01-what-a-decision-tree-is |
+| nonlinear classifier | A classifier whose boundary need not be one straight line or flat surface |  | ml/week-07/01-what-a-decision-tree-is |
+| information (surprise), bit | How much an event tells you: more when it is rarer; its unit with log base 2, the surprise of a fair coin landing heads | I = -log2 p | ml/week-07/02-entropy |
+| entropy, impurity | The average surprise of the class of a row drawn from a group: 0 when the group is pure, largest when the classes are even; how mixed the classes are | H(S) | ml/week-07/02-entropy |
+| weighted entropy, conditional entropy | The entropy left after a question: each group's entropy times its share of the rows, added | H(S given A) | ml/week-07/03-choosing-the-root-by-weighted-entropy |
+| split, homogeneous and heterogeneous | Sorting rows into groups by a column's value; a split whose groups are all pure; one with a mixed group |  | ml/week-07/03-choosing-the-root-by-weighted-entropy |
+| redundant attribute (in a tree) | A column that gives the same groups as another, so it adds nothing once the other is known |  | ml/week-07/03-choosing-the-root-by-weighted-entropy |
+| information gain | The entropy of a node minus the weighted entropy after a question | Gain(S, A) | ml/week-07/04-information-gain |
+| parent node, child node | The node being split; a group the split makes |  | ml/week-07/04-information-gain |
+| Hunt's algorithm, ID3 | The general scheme of splitting rows until groups are pure, with no fixed measure; that scheme with information gain and one branch per value. C4.5 and CART are named there |  | ml/week-07/04-information-gain |
+| stopping rule | A condition that ends a branch: one class, no columns left, no rows, or a limit on depth, rows per leaf or gain |  | ml/week-07/05-growing-the-whole-tree-with-id3 |
+| recursive | Said of a procedure that calls itself on a smaller part of the job |  | ml/week-07/05-growing-the-whole-tree-with-id3 |
+| interaction (between columns) | What one column says about the class depends on the value of another, as in XOR |  | ml/week-07/06-using-and-judging-a-decision-tree |
+| baseline (model) | A simple model that any more elaborate one must beat |  | ml/week-07/06-using-and-judging-a-decision-tree |
 
 ## Mathematical Foundation to ML
 
@@ -515,6 +532,8 @@ posts remind the reader of each and link back.
 | nonlinear (curved) decision boundary | A border between classes that is not one straight line |  | dnn/week-02/05-hidden-layers-bend-the-boundary |
 | multilayer perceptron | A feedforward network of perceptron-like neurons with one or more hidden layers | MLP | dnn/week-02/05-hidden-layers-bend-the-boundary |
 | parametric, non-parametric model | A model whose number of parameters is fixed by its form before it sees data; one whose size grows with the data, such as a decision tree or k-nearest neighbours |  | dnn/week-02/05-hidden-layers-bend-the-boundary |
+| convex region | A region that holds the whole straight segment between any two of its points, so it has no dent; an AND of edge neurons always gives one |  | dnn/week-02/06-building-a-network-by-hand |
+| XOR of n inputs (odd parity) | 1 when the number of inputs that are 1 is odd; for two inputs, the usual XOR | n | dnn/week-02/06-building-a-network-by-hand |
 | identity function (linear activation) | The activation that passes the sum on unchanged, used by a neuron that predicts a number | f(z) = z | dnn/week-03/01-one-neuron-for-regression |
 | linear (model) | A model whose prediction is a weighted sum of the inputs, with no squares, products of inputs or other functions of them |  | dnn/week-03/01-one-neuron-for-regression |
 | linear relationship | Apart from noise, the target goes up or down at a steady rate as each feature changes; a different idea from linearly separable |  | dnn/week-03/01-one-neuron-for-regression |
