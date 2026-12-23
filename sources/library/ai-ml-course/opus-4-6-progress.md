@@ -193,7 +193,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values
 - [x] introduction-to-machine-learning/week-03/04-finding-outliers
 - [x] introduction-to-machine-learning/week-03/05-sampling-and-imbalanced-data
-- [ ] introduction-to-machine-learning/week-03/06-feature-scaling
+- [x] introduction-to-machine-learning/week-03/06-feature-scaling
 - [ ] introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding
 - [ ] introduction-to-machine-learning/week-03/08-the-words-of-the-textbook
 - [ ] introduction-to-machine-learning/week-03/09-linear-regression-the-setup

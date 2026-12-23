@@ -1,94 +1,143 @@
 ---
-title: "[Draft] Feature scaling"
+title: "Feature scaling"
 date: 2026-11-14
-description: "Columns measured on different scales, such as age in years and income in tens of thousands, distort any method that compares rows by distance. Min-max normalization, z-score standardization and decimal scaling put them on a common scale, each in its own way."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Four ways to put columns on a common scale, why it matters for distance and gradient methods, and the rule for fitting a scaler on training data only."
 ---
 
-The columns of a real table are measured in different units and over different ranges. Age runs from about 18 to 70, and income from 12,000 to 98,000. **Feature scaling** maps every numeric column onto a common scale, so that no column counts for more than another only because its numbers are bigger. It is the last step of data engineering, the part of pre-processing that gets the data itself into shape ([Data pre-processing: the whole picture](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/)).
+A table of real data has columns in different units. Age runs from about 18 to 70. Income runs from 12,000 to 98,000. When a learning method compares two rows, the column with bigger numbers can drown out every other column, not because it carries more information, but because its unit happens to produce larger differences.
+
+**Feature scaling** puts numeric columns on a common scale so that no column counts for more only because its numbers are bigger. It is the last step of [data engineering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/), applied after cleaning, outlier handling, and splitting the data.
+
+There are four common ways to scale a column: min-max normalization, z-score standardization, dividing by the largest value, and decimal scaling. Each one reads a few numbers from the column (such as the smallest and largest), then applies the same formula to every value in it.
+
+The figure below shows seven people plotted twice on shared axes. In the raw view, the axis runs from 0 to 100,000. All seven ages land on a single spot near zero, while the incomes spread across the axis. After min-max normalization, both columns spread from 0 to 1.
 
 ```figure
 scales
-The same seven people drawn twice. On the raw axis the ages all sit at 0, hidden under one another, while the incomes spread out. After min-max scaling both columns spread from 0 to 1.
+Seven people on shared axes, raw and after min-max scaling.
 ```
 
-Three ways of scaling are common: min-max normalization, z-score standardization and decimal scaling. Each one uses a few numbers taken from the column, such as its smallest and largest values, and applies the same formula to every value in it. The first two are often called just **normalization** and **standardization**, and decimal scaling is another kind of normalization.
+The word "normalization" on its own usually means min-max. "Standardization" on its own usually means z-score. Decimal scaling is also sometimes called a kind of normalization.
 
-## Why columns on different scales are a problem
+## Why different scales are a problem
 
-Many methods compare rows by the straight-line (Euclidean) distance between them, as k-means clustering does ([Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/)) and as k-nearest neighbours does when it labels a new row by the rows closest to it ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). The distance squares the difference in each column, adds the squares and takes the square root.
+Many methods compare rows by Euclidean distance: the difference in each column is squared, the squares are added, and the square root gives the distance. [k-means clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) and [k-nearest neighbours](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) both work this way.
 
-In the table below, ages run from 18 to 70 and incomes from 12,000 to 98,000. A and C are two years apart in age and 8,000 apart in income, about a tenth of the income range. A and B are 37 years apart, most of the age range. Before reading the figure, decide which of B and C is more like A.
+Take three people. A is 25 years old with an income of 50,000. B is 62 with 54,000. C is 27 with 58,000. The age column runs from 18 to 70, and income from 12,000 to 98,000.
+
+Look at the gaps. A and C are 2 years apart and 8,000 apart, about a tenth of the income range. A and B are 37 years apart, roughly 71 percent of the age range, and only 4,000 apart. Before reading on, decide: who is more like A, B or C?
+
+On raw values, the distance from A to B is:
+
+$$
+\sqrt{37^2 + 4000^2} \approx 4000.2
+$$
+
+The 37-year gap adds only 0.2 to a distance of 4,000. The raw distance from A to C is about 8,000. So on raw data, B is nearest.
+
+After min-max scaling (age, income): A becomes (0.13, 0.44), B becomes (0.85, 0.49), C becomes (0.17, 0.53). The scaled distance from A to B is about 0.71. From A to C it is about 0.10. Now C is nearest.
 
 ```figure
 distance
-Boxed: the person nearest to A. On raw values B is nearest, because the distance is almost entirely the income gap. On min-max scaled values C is nearest.
+Raw and scaled distances between three people, nearest boxed.
 ```
 
-On raw values the distance from A to B is $\sqrt{37^2 + 4000^2} \approx 4000.2$: the 37 years add 0.2 to it. Income differences are in the thousands and age differences in the tens, so the distance measures income and ignores age. After scaling, a gap across the whole range of either column counts as 1, and the 37 years make B the farther of the two. Adding the raw differences is like adding a latency in microseconds to one in seconds: the sum follows whichever unit gives the bigger numbers.
+The reason is straightforward. Income differences are in thousands, age differences in tens. The raw distance follows income and nearly ignores age. After scaling, a gap across the full range of either column equals 1, so both columns contribute fairly.
 
-Methods that do not combine columns are not affected. A [decision tree](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) compares one column at a time against a threshold, and scaling a column changes the threshold's value but not which rows fall on each side of it.
+If this feels familiar from your own work: adding a latency measured in microseconds to one measured in seconds, with the units dropped, gives a sum that follows whichever unit produces bigger numbers. The same thing happens to Euclidean distance.
+
+Two more places where scale matters. [Gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) usually needs fewer steps when the columns are scaled. [Ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/) penalises large weights, and a weight's size depends on the unit of its column.
+
+Not every method is affected. A [decision tree](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) tests one column at a time against a threshold. Scaling keeps the order of values in a column, so the threshold's number changes but the rows on each side do not.
 
 ## Min-max normalization
 
-**Min-max normalization** moves the smallest value of a column to 0, the largest to 1, and every other value to the same relative place in between:
+**Min-max normalization** maps the smallest value to 0, the largest to 1, and every other value to its relative position between them.
 
 $$
 x' = \frac{x - \min}{\max - \min}
 $$
 
-Here $x$ is one value of the column, $\min$ and $\max$ are the smallest and largest values of the whole column, and $x'$ is the scaled value. The top, $x - \min$, is how far the value lies above the smallest one; the bottom, $\max - \min$, is the width of the whole range. Their ratio is the share of the range that lies below $x$.
+Here $x$ is one value from the column, $\min$ and $\max$ are the smallest and largest values in the column, and $x'$ is the scaled result. The numerator measures how far $x$ sits above the smallest value. The denominator is the width of the range. Their ratio is the share of the range that lies below $x$.
+
+This formula requires that $\max$ and $\min$ differ. When all values in a column are the same, the denominator is zero. Such a column does not tell any rows apart and is usually dropped.
+
+Take an income of 73,600 from a column that runs from 12,000 to 98,000. The numerator is $73{,}600 - 12{,}000 = 61{,}600$. The denominator is $98{,}000 - 12{,}000 = 86{,}000$. The ratio is $61{,}600 / 86{,}000 = 0.716$, so 73,600 sits about 72 percent of the way along.
 
 ```figure
 minmax
-An income column from 12,000 to 98,000. The value 73,600 lies 72 percent of the way along the range, so it becomes 0.716.
+Income 73,600 mapped from 12,000 to 98,000 onto 0 to 1.
 ```
 
-The formula is a straight-line map: values keep their order and their relative gaps, and only the units change. So the scaled column has the same shape as the raw one, squeezed into 0 to 1.
+The mapping is a straight line: order is kept, relative gaps are kept, and the shape of the column is kept. Only the units change. Even when the column contains negative values, the result still runs from 0 to 1, not from $-1$ to 1.
 
-Its weakness is that two values, the smallest and the largest, decide the scale for all the others. One outlier, a value far from the rest ([Data quality, noise and outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)), becomes the new end of the range.
+### The outlier problem
+
+The weakness of min-max is that two values, the smallest and the largest, set the scale for every other value. A single [outlier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/) becomes the new end of the range and compresses everything else.
+
+Five incomes: 20,000, 30,000, 40,000, 50,000, 60,000. Scaled alone they sit at 0, 0.25, 0.5, 0.75, and 1, evenly spaced. Now add an income of 500,000. It takes 1, and the original five fall between 0 and 0.08. The gap between neighbours drops from 0.25 to about 0.02.
 
 ```figure
 outlier
-One income of 500,000 takes the 1, and the five ordinary incomes are squeezed between 0 and 0.08.
+Five incomes spread from 0 to 1, then squeezed to 0 to 0.08 by one outlier at 500,000.
 ```
 
-After the outlier is added, the gap between neighbouring ordinary incomes falls from 0.25 to 0.02, so in a distance they count for very little again. This is why outliers are found and dealt with before scaling ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)). A skewed column, where most values are small and a few are very large, as with income in most countries, has the same problem without any single wrong value.
+The ordinary incomes now count for very little in a distance calculation, which is exactly the problem scaling was supposed to fix. This is why [outliers are found and dealt with](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) before scaling.
+
+A skewed column where most values are small and a few are very large, such as income in most countries, has the same problem even with no wrong value in it.
 
 ## A range other than 0 to 1
 
-Sometimes a different range is wanted, such as $-1$ to $1$, or 0 to 5 to match a rating scale. The general form of min-max normalization stretches the 0 to 1 result to the new width and then shifts it to the new start:
+Sometimes a different range is needed: $-1$ to 1, or 0 to 5 to match a rating scale. The idea is to compute the 0-to-1 result first, stretch it to the new width, then shift it to the new start.
 
 $$
-x' = \frac{x - \min}{\max - \min} \, (\text{new}_{\max} - \text{new}_{\min}) + \text{new}_{\min}
+\begin{aligned}
+x' &= \frac{x - \min}{\max - \min}\\
+&\quad \cdot (\text{new}_{\max} - \text{new}_{\min})\\
+&\quad + \text{new}_{\min}
+\end{aligned}
 $$
 
-Here $\text{new}_{\min}$ and $\text{new}_{\max}$ are the ends of the range wanted. With $\text{new}_{\min} = 0$ and $\text{new}_{\max} = 1$ the extra terms do nothing and the first formula is left.
+Here $\text{new}_{\min}$ and $\text{new}_{\max}$ are the ends of the range you want. Setting them to 0 and 1 gives back the original formula.
+
+For 73,600 at the same position on three ranges: on 0 to 1 it is 0.716. On 0 to 5 it is $0.716 \times 5 + 0 = 3.58$. On $-1$ to 1 it is $0.716 \times 2 - 1 = 0.43$.
 
 ```figure
 ranges
-The value 73,600 lies at the same place along each range: 72 percent of the way from its start to its end.
+Income 73,600 at the same relative position on three different ranges.
 ```
 
 ## Z-score standardization
 
-Z-score standardization measures each value against the column's mean and standard deviation. The mean is the sum of the values divided by their number ([Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/)). The standard deviation is the typical distance of the values from the mean: small when they bunch together, large when they spread out ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)).
+The [mean](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/) of a column is the sum of its values divided by their count. The [standard deviation](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) measures the typical distance from the mean: small when values bunch together, large when they spread out.
 
-**Z-score standardization** replaces each value by how many standard deviations it lies above or below the mean:
+**Z-score standardization** replaces each value with how many standard deviations it lies above or below the mean.
 
 $$
 z = \frac{x - \mu}{\sigma}
 $$
 
-Here $x$ is one value, $\mu$ (the Greek letter mu) is the mean of the column, $\sigma$ (sigma) is its standard deviation, and $z$ is the result, called the **z-score**. A positive $z$ is above the mean and a negative one below it. Take a large income column with mean 54,000 and standard deviation 16,000.
+Here $\mu$ is the mean of the column, $\sigma$ is its standard deviation, and $z$ is the **z-score**. A positive z-score means the value is above the mean. A negative one means it is below. Zero means it is exactly at the mean. In this post $\sigma$ is found by dividing by the number of values, $n$, and not by $n - 1$. The scikit-learn scaler below does the same.
+
+This formula requires that $\sigma$ is not zero, which again means not all values are the same.
+
+Take a larger income column with mean 54,000 and standard deviation 16,000. For an income of 73,600: the numerator is $73{,}600 - 54{,}000 = 19{,}600$. Dividing by the standard deviation gives $19{,}600 / 16{,}000 = 1.225$. This income sits 1.225 standard deviations above the mean.
 
 ```figure
 zscore
-The value 73,600 lies 19,600 above the mean, which is 1.225 standard deviations, so its z-score is 1.225.
+Income axis with mean 54,000 and standard deviation 16,000 mapped to z-scores.
 ```
 
-After standardization the column has a mean of 0 and a standard deviation of 1. Like min-max, the formula is a straight-line map: it shifts and stretches the column but keeps its shape, so a skewed column stays skewed. Unlike min-max, the result has no fixed range: values can be any size, and for a column with a normal (bell-shaped) distribution about 99.7 percent of them fall between $-3$ and $3$. A value with a z-score above 3 or below $-3$ is an outlier under the 3 sigma rule ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)).
+After z-score standardization the column has mean 0 and standard deviation 1. Like min-max, this is a straight-line map: the shape of the column is kept. A skewed column stays skewed. Standardizing does not make a column bell-shaped.
 
-No single value sets the ends of the scale, but an outlier still pulls the mean towards itself and makes the standard deviation larger. The demo below draws seven people's ages and incomes on one axis. Tap "raw", "min-max" and "z-score" to see both columns scaled each way. Then tap "outlier" to add an eighth person with an income of 400,000, and predict, before switching modes again, whether either scaler keeps the seven usual incomes spread out.
+There is no fixed range. The z-scores are not limited to 0 to 1. For a column with a normal (bell-shaped) distribution, about 99.7 percent of values fall between $-3$ and 3. A value above 3 or below $-3$ is an outlier under the [3-sigma rule](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/).
+
+No single value sets the ends of the scale. But an outlier still pulls the mean towards itself and enlarges the standard deviation, so it affects every z-score in the column.
+
+### Seeing min-max and z-score side by side
+
+The demo below plots seven ages and seven incomes on a single axis. Use the buttons to switch between the raw values, min-max scaling, and z-score scaling. Try all three modes first. Then press "outlier" to add an eighth person (age 45, income 400,000) and, before switching modes, predict: does either scaler keep the seven usual incomes spread out?
 
 ```js canvas title="Two columns, three scales" size=340x300 hide-code
 // Seven people, each with an age and an income. The demo draws both
@@ -271,68 +320,227 @@ function draw() {
 draw();
 ```
 
-With the outlier, the seven usual incomes fill 0 to 0.22 under min-max and $-0.73$ to $0.01$ under z-score, while the ages still spread over about 3 standard deviations. Both scalers are pulled about by the outlier. A scaler that subtracts the median and divides by the interquartile range ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)) is much less affected, because one added value moves each of those numbers at most to the next value along, however extreme it is; it is often called robust scaling.
+Neither does. Under min-max the seven usual incomes fill only 0 to 0.22. Under z-score they fill $-0.73$ to 0.01. The ages, meanwhile, still spread over about 3 standard deviations, because the outlier is in the income column only.
+
+### Robust scaling
+
+**Robust scaling** subtracts the [median](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) and divides by the [interquartile range](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/). It is much less affected by a few outliers.
+
+The reason: adding one value moves the median and the quartiles by at most one position in the sorted list, however extreme the new value is (provided the column has more than a handful of values). With the seven incomes above, adding 400,000 moves the median from 54,000 to 56,000, while the mean jumps from 53,800 to 97,075. The outlier itself still ends up far from the rest after scaling, but it does not drag the other values together.
+
+## Dividing by the largest value
+
+The simplest scaling idea: divide every value in the column by the largest value. This is also called simple feature scaling, or max scaling.
+
+$$
+x' = \frac{x}{\max}
+$$
+
+This form is for a column with no negative values and a largest value above zero. Every result lies between 0 and 1, and the largest value becomes 1.
+
+Take incomes 12,000, 73,600, and 98,000. The largest is 98,000. Then $12{,}000 / 98{,}000 = 0.122$, $73{,}600 / 98{,}000 = 0.751$, and $98{,}000 / 98{,}000 = 1$.
+
+A second case: lengths 168.8, 180, 168.8. The largest is 180. The results are 0.938, 1, and 0.938.
+
+Compared with min-max, nothing is subtracted. The smallest income becomes 0.122, not 0. Min-max on the same three incomes gives 0, 0.716, and 1. Zero stays at zero. Ratios are kept: a value twice as large before is twice as large after. Min-max keeps neither of these properties, unless the smallest value in the column happens to be zero.
+
+The consequence is that when all values are far from zero and close to each other, they stay crowded near 1. The two lengths above are 0.938 and 1, using only the top of the range.
+
+Keeping zero at zero is useful when most entries are zero and are stored by leaving them out (a sparse table).
+
+### Columns with negative values
+
+When a column contains negative values, divide by the largest absolute value instead.
+
+$$
+x' = \frac{x}{\max \lvert x \rvert}
+$$
+
+Here $\lvert x \rvert$ is the size of $x$ without its sign, and $\max \lvert x \rvert$ is the largest such size in the column. The result falls between $-1$ and 1. This formula fails only when every value in the column is zero.
+
+Take changes in a bank balance: $-40$, 10, 30. The absolute values are 40, 10, 30, and the largest is 40. The results are $-40/40 = -1$, $10/40 = 0.25$, and $30/40 = 0.75$.
+
+A trap: the plain largest value there is 30. Dividing $-40$ by 30 gives $-1.33$, which is outside $-1$ to 1. That is why the absolute values matter.
+
+One value sets the scale, so one outlier squeezes the rest, as in min-max.
+
+```figure
+largest
+Incomes divided by 98,000 and balance changes divided by the largest absolute value, 40.
+```
 
 ## Decimal scaling
 
-**Decimal scaling** divides every value of a column by the same power of 10, chosen so that the largest value, ignoring its sign, ends up below 1:
+**Decimal scaling** divides by a power of 10, the same for the whole column, chosen so that every value ends up below 1 in absolute size.
 
 $$
 x' = \frac{x}{10^{j}}
 $$
 
-Here $j$ is the smallest whole number for which every $|x'|$ is below 1, and $|x'|$ is the size of $x'$ without its sign. In the income column the largest value is 98,000, so $j = 5$: dividing by $10^4$ leaves 9.8, and dividing by $10^5$ gives 0.98. The value 73,600 becomes 0.736.
+Here $j$ is the smallest whole number (zero or more) for which every $\lvert x' \rvert$ is below 1.
+
+Take the largest income of 98,000. Dividing by $10^4 = 10{,}000$ gives 9.8, which is still above 1. Dividing by $10^5 = 100{,}000$ gives 0.98. So $j = 5$. Then 73,600 becomes 0.736 and 12,000 becomes 0.12.
+
+This is not the same as dividing by the largest value: 98,000 becomes 0.98 here, but 1 when dividing by the largest.
+
+For negative values, the largest absolute size decides $j$. A column of $-10$, 201, 301, $-401$, 501, 601, 701 has a largest absolute value of 701. Dividing by $10^3 = 1{,}000$ puts every value below 1, so $j = 3$. The results are $-0.01$, 0.201, 0.301, $-0.401$, 0.501, 0.601, 0.701.
 
 ```figure
 decimal
-The same three incomes under min-max and under decimal scaling. Decimal scaling moves the decimal point five places, so 12,000 becomes 0.12 and the values do not reach 0.
+Three incomes scaled by min-max and by decimal scaling, side by side.
 ```
 
-Decimal scaling is the simplest of the three. It keeps 0 at 0 and keeps ratios: an income twice another is still twice it. It does not fill a fixed range, and it moves in jumps: if one value above 99,999 is added, $j$ becomes 6 and every scaled value becomes ten times smaller.
+Decimal scaling is easy to do by hand: only the decimal point moves. Zero stays at zero and ratios are kept. But the result does not fill a fixed range, and $j$ moves in jumps. Adding a value of 100,000 (or anything up to just below 1,000,000) would push $j$ from 5 to 6, making every scaled value ten times smaller.
 
-## Which to use
+## Fit on the training rows
 
-The choice depends on the learning method that will use the data.
+**Fitting a scaler** means working out the numbers it needs: the smallest and largest for min-max, the mean and standard deviation for z-score, the largest absolute value for max scaling, or $j$ for decimal scaling.
+
+The rule is exact: fit the scaler on the [training rows](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), then use the same numbers on the validation rows, the test rows, and every later row the model is given. This holds for all the scaling methods above. The order matters: split the rows first, fit second, scale third.
+
+Here is a worked example. Suppose the training incomes are 12,000, 54,000, and 98,000. The fitted min-max scaler keeps $\min = 12{,}000$ and $\max = 98{,}000$, giving a range of 86,000.
+
+The training rows scale to 0, 0.488, and 1. A validation income of 73,600 becomes $(73{,}600 - 12{,}000) / 86{,}000 = 0.716$. A test income of 20,000 becomes $8{,}000 / 86{,}000 = 0.093$. A test income of 110,000 becomes $98{,}000 / 86{,}000 = 1.14$, which is above 1.
+
+That 1.14 is expected, not an error. A validation, test, or later value that falls beyond the training range will fall outside 0 to 1. It is not a reason to fit again.
+
+There are two wrong ways to do this. The first is to fit the scaler on all rows before the split. The test rows have then shaped the training data, so the test score is no longer a fair look at unseen data and is often too good.
+
+The second is to fit a separate scaler on the test rows. If the test set has a smallest income of 20,000 and a largest of 110,000, then 73,600 would become $53{,}600 / 90{,}000 = 0.596$, against 0.716 in training. The same income gets two different numbers, and the model learned from the first.
+
+In cross-validation, where the rows are split several times and each part takes a turn as the validation set, the scaler is fitted again in each round, on that round's training rows only.
+
+The target column is usually not scaled.
+
+### In scikit-learn
+
+The `fit` method finds the numbers, and `transform` applies them. The `fit` call happens once, on the training data only.
+
+```python
+import numpy as np
+from sklearn.preprocessing import MinMaxScaler
+
+train = np.array([[12000], [54000], [98000]])
+val = np.array([[73600]])
+test = np.array([[20000], [110000]])
+
+scaler = MinMaxScaler()
+scaler.fit(train)      # keeps 12000 and 98000
+
+print(scaler.transform(train).round(3).ravel())
+print(scaler.transform(val).round(3).ravel())
+print(scaler.transform(test).round(3).ravel())
+```
+
+```text
+[0.    0.488 1.   ]
+[0.716]
+[0.093 1.14 ]
+```
+
+Other scalers follow the same two calls: `StandardScaler()` for z-score, `MaxAbsScaler()` for dividing by the largest absolute value, `RobustScaler()` for the median and interquartile range, and `MinMaxScaler(feature_range=(0, 5))` for a different range.
+
+## Which scaler to use
 
 | Scaler | Uses | Result |
-| --- | --- | --- |
-| Min-max | smallest and largest | a fixed range, 0 to 1 or another |
-| Z-score | mean and standard deviation | mean 0, standard deviation 1, no fixed range |
-| Decimal | the largest size | below 1 in size |
+|---|---|---|
+| Min-max | smallest, largest | 0 to 1 (or other) |
+| Z-score | mean, std. dev. | mean 0, std. dev. 1 |
+| Largest value | largest abs. value | $-1$ to 1 |
+| Decimal | largest abs. value | below 1 in size |
 
-Each suits a different case and has its own weakness:
+The ranges in the table hold for the rows the scaler was fitted on. Z-scores have no fixed range. Dividing by the largest value and decimal scaling both keep 0 at 0.
 
-- **Min-max** suits methods or uses that need a fixed range, columns with known bounds that are spread fairly evenly, such as age, and methods that assume nothing about the distribution, such as k-nearest neighbours and neural networks. It is weak with outliers and skewed columns.
-- **Z-score** suits methods that assume a normal distribution. It is weak with outliers too, a little less than min-max.
-- **Decimal scaling** suits a quick scale that keeps ratios. It is weak with one value that changes $j$.
+**Min-max** suits methods or uses that need a fixed range, columns with known bounds that are spread fairly evenly (such as age), and methods that assume nothing about the distribution, such as k-nearest neighbours and neural networks. It is weak against outliers and skewed columns such as income.
 
-Two rules hold whichever is chosen. First, the numbers a scaler uses (the smallest and largest, or the mean and standard deviation) are computed from the training set only, and then the same numbers scale the training set, the test set and every later row ([Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). If they were computed from the test rows too, the test would no longer be a fair look at unseen data. A later row can then fall outside 0 to 1 under min-max, which is expected and not an error. Second, the target column usually is not scaled.
+**Z-score** suits methods that assume a normal distribution, or that need mean 0 and standard deviation 1. It is weak against outliers too, though a little less so than min-max.
+
+**Largest value** suits columns where zero has a meaning to keep, or where most entries are zero. It is weak against outliers, and values that are all far from zero and close to each other stay crowded.
+
+**Decimal scaling** suits a quick scale that keeps ratios. It is weak because a single value can change $j$ and make every other result ten times smaller, or more.
+
+These are tendencies, not laws. When unsure, try two and compare on the validation rows.
+
+<details class="answers">
+<summary>Deeper: scaling a row instead of a column</summary>
+
+Everything above works down a column. This section works along a row. It solves a different problem.
+
+**Row normalization** makes every row the same size, using either the [L1 or L2 norm](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/10-l1-and-l2-norms-in-depth/).
+
+For L1 normalization, each entry is divided by the sum of the absolute values in that row. For L2 normalization, each entry is divided by the square root of the sum of squares.
+
+Take the row 10, $-9$, 8, 7, 15, $-32$.
+
+The absolute values add to 81. L1 normalization gives 0.12, $-0.11$, 0.10, 0.09, 0.19, $-0.40$.
+
+The squares add to 1,543, and their square root is about 39.28. L2 normalization gives 0.25, $-0.23$, 0.20, 0.18, 0.38, $-0.81$.
+
+The row must not be all zeros.
+
+Row normalization suits cases where the proportions matter, not the total. For example, word counts from a short text and a long text have very different totals, but after row normalization the proportions of their words can be compared.
+
+This does not put columns on a common scale. It is not a replacement for the four column-wise methods above.
+
+Nothing is fitted: each row uses only its own numbers.
+
+In scikit-learn: `Normalizer(norm="l1")` or `Normalizer(norm="l2")`. The name is easily mixed up with min-max normalization.
+
+</details>
+
+## Symbols
+
+| Symbol | How to read it |
+|---|---|
+| $x$ | "x", one value of the column |
+| $x'$ | "x prime", that value after scaling |
+| $\min$, $\max$ | smallest and largest value of the column |
+| $\lvert x \rvert$ | "the absolute value of x", its size without the sign |
+| $\mu$ | "mu", mean of the column |
+| $\sigma$ | "sigma", standard deviation of the column |
+| $z$ | "z", the z-score |
+| $j$ | "j", the power of 10 in decimal scaling |
 
 ## What to remember
 
-- Columns on larger scales swamp distances, so methods that compare rows by distance need their columns scaled.
-- Min-max: $(x - \min)/(\max - \min)$ maps the column onto 0 to 1; the general form maps onto any range. One outlier squeezes the rest.
-- Z-score: $(x - \mu)/\sigma$ gives a column with mean 0 and standard deviation 1, and no fixed range. Outliers still pull it.
-- Decimal scaling divides by $10^j$ so the largest value falls below 1, keeping ratios.
-- The scaler's numbers come from the training set only.
+- Columns on larger scales swamp distances: methods that compare rows by distance usually need scaled columns.
+- Min-max: $(x - \min)/(\max - \min)$, onto 0 to 1. General form stretches to any range. One outlier squeezes the rest.
+- Z-score: $(x - \mu)/\sigma$, mean 0, standard deviation 1, no fixed range, shape unchanged. Outliers still pull it.
+- Largest value: $x / \max \lvert x \rvert$, between $-1$ and 1, zero and ratios kept.
+- Decimal: divide by $10^j$, all below 1 in size, zero and ratios kept.
+- Fit the scaler on the training rows. Use the same numbers on validation and test rows.
 
 ## Test yourself
 
-1. A column of ages runs from 18 to 68. Scale 43 by min-max to 0 to 1, then to 0 to 10, then by decimal scaling.
+1. Ages run from 18 to 68. Scale 43 by min-max to 0 to 1, then to 0 to 10, then by decimal scaling.
+
 2. An income column has mean 54,000 and standard deviation 16,000. Which income has a z-score of $-0.5$?
-3. A min-max scaler was fitted on training values from 20 to 80. A test value is 95. What does it become, and is something wrong?
-4. For each, say whether scaling is needed: k-nearest neighbours on age and income; a decision tree on the same columns; the target column of a regression.
-5. In k-means clustering ([Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/)), why does a weight column recorded in grams count for more than the same column in kilograms?
-6. Draw from memory the two number lines that take 12,000, 73,600 and 98,000 to min-max values, with the numbers on both.
+
+3. A column contains $-30$, 6, 24. Divide by the largest absolute value. What goes wrong if you use the plain largest value instead?
+
+4. A min-max scaler is fitted on training values 20 to 80. A test value is 95. What does it become? Is something wrong? Should you fit again with the test rows?
+
+5. Is scaling needed for: (a) k-nearest neighbours on age and income, (b) a decision tree on the same columns, (c) the target column of a regression?
+
+6. In [k-means clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/), why does a weight column in grams count for more than the same column in kilograms?
+
+7. Draw from memory: two number lines mapping 12,000, 73,600, and 98,000 to their min-max values. Label both lines.
 
 > **Answers.**
 >
-> 1. $(43 - 18)/(68 - 18)$, which is $25/50 = 0.5$. On 0 to 10 it is $0.5 \times 10 + 0 = 5$. Decimal scaling: the largest age is 68, so $j = 2$ and 43 becomes 0.43.
-> 2. $54{,}000 - 0.5 \times 16{,}000$, which is $46{,}000$.
-> 3. $(95 - 20)/(80 - 20) = 1.25$. Nothing is wrong: the scaler keeps the training minimum and maximum, so a value beyond them falls outside 0 to 1.
-> 4. Yes, because distances add up the columns; no, because a tree compares one column at a time with a threshold; usually no.
-> 5. In grams the numbers, and so the differences between rows, are 1,000 times larger, so that column dominates the distance to each centroid. Scaling removes the effect of the unit.
-> 6. The top line runs from 12,000 to 98,000 and the bottom from 0 to 1. 12,000 goes to 0, 98,000 to 1, and 73,600 to 0.716, at the same place along both lines.
+> 1. $(43 - 18)/(68 - 18)$, which is $25/50 = 0.5$. Then $0.5 \times 10 + 0 = 5$. For decimal scaling, the largest age is 68, so $j = 2$ and $43 / 100 = 0.43$.
+>
+> 2. $-0.5 \times 16{,}000 = -8{,}000$, so the income is $54{,}000 - 8{,}000 = 46{,}000$.
+>
+> 3. The largest absolute value is 30, giving $-1$, 0.2, 0.8. The plain largest value is 24, and $-30/24 = -1.25$, which falls outside $-1$ to 1.
+>
+> 4. $(95 - 20)/(80 - 20)$, which is $75/60 = 1.25$. Nothing is wrong: the value is beyond the training range, so it falls above 1. The training numbers are kept; do not fit again with the test rows.
+>
+> 5. (a) Yes: distances add up the columns, so the larger-scale column dominates. (b) No: each split tests one column at a time against a threshold. (c) Usually no.
+>
+> 6. The numbers, and so the differences between rows, are 1,000 times larger in grams. That column tends to dominate the distance to each [centroid](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/). Scaling removes the effect of the unit.
+>
+> 7. Top line: 12,000 to 98,000. Bottom line: 0 to 1. 12,000 maps to 0, 98,000 maps to 1, and 73,600 maps to 0.716, at the same position along both lines.
 
 ## Figures
 
@@ -534,6 +742,59 @@ Two rules hold whichever is chosen. First, the numbers a scaler uses (the smalle
   <path class="fig-line fig-focus" d="M231.25 48 V90" marker-end="url(#zscore-arrow)"/>
   <text class="fig-note" x="8" y="156">73,600 - 54,000 = 19,600</text>
   <text class="fig-note" x="8" y="172">19,600 / 16,000 = 1.225</text>
+</svg>
+```
+
+```html figure=largest
+<svg viewBox="0 0 300 244" role="img" aria-label="Two columns, each divided by its largest size. Incomes on a line from 0 to 98,000 map onto 0 to 1: 12,000 becomes 0.122, 73,600 becomes 0.751 and 98,000 becomes 1, while 0 stays at 0. Balance changes of minus 40, 10 and 30 are divided by 40 and map onto minus 1 to 1: they become minus 1, 0.25 and 0.75, and 0 stays at 0.">
+  <style>.largest-pt { fill: var(--accent); } .fig-text.largest-hit { fill: var(--accent); }</style>
+  <defs>
+    <marker id="largest-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <text class="fig-note" x="8" y="14">divide by 98,000</text>
+  <text class="fig-note" x="8" y="52">income</text>
+  <text class="fig-note" x="8" y="98">scaled</text>
+  <path class="fig-line" d="M70 48 H270 M70 44 v8 M270 44 v8 M70 94 H270 M70 90 v8 M270 90 v8"/>
+  <text class="fig-note" x="64" y="38" text-anchor="end">0</text>
+  <text class="fig-note" x="64" y="114" text-anchor="end">0</text>
+  <circle class="largest-pt" cx="94.49" cy="48" r="3"/>
+  <circle class="largest-pt" cx="94.49" cy="94" r="3"/>
+  <text class="fig-text" x="94.49" y="38" text-anchor="middle">12,000</text>
+  <text class="fig-text" x="94.49" y="114" text-anchor="middle">0.122</text>
+  <path class="fig-line" d="M94.49 56 V84" marker-end="url(#largest-arrow)"/>
+  <circle class="largest-pt" cx="220.2" cy="48" r="3"/>
+  <circle class="largest-pt" cx="220.2" cy="94" r="3"/>
+  <text class="fig-text" x="220.2" y="38" text-anchor="middle">73,600</text>
+  <text class="fig-text" x="220.2" y="114" text-anchor="middle">0.751</text>
+  <path class="fig-line" d="M220.2 56 V84" marker-end="url(#largest-arrow)"/>
+  <circle class="largest-pt" cx="270.0" cy="48" r="3"/>
+  <circle class="largest-pt" cx="270.0" cy="94" r="3"/>
+  <text class="fig-text largest-hit" x="270.0" y="38" text-anchor="middle">98,000</text>
+  <text class="fig-text largest-hit" x="270.0" y="114" text-anchor="middle">1</text>
+  <path class="fig-line" d="M270.0 56 V84" marker-end="url(#largest-arrow)"/>
+  <text class="fig-note" x="8" y="132">divide by 40, the largest size</text>
+  <text class="fig-note" x="8" y="170">change</text>
+  <text class="fig-note" x="8" y="216">scaled</text>
+  <path class="fig-line" d="M70 166 H270 M70 162 v8 M170 162 v8 M270 162 v8 M70 212 H270 M70 208 v8 M170 208 v8 M270 208 v8"/>
+  <text class="fig-note" x="170" y="156" text-anchor="middle">0</text>
+  <text class="fig-note" x="170" y="232" text-anchor="middle">0</text>
+  <circle class="largest-pt" cx="70.0" cy="166" r="3"/>
+  <circle class="largest-pt" cx="70.0" cy="212" r="3"/>
+  <text class="fig-text largest-hit" x="70.0" y="156" text-anchor="middle">-40</text>
+  <text class="fig-text largest-hit" x="70.0" y="232" text-anchor="middle">-1</text>
+  <path class="fig-line" d="M70.0 174 V202" marker-end="url(#largest-arrow)"/>
+  <circle class="largest-pt" cx="195.0" cy="166" r="3"/>
+  <circle class="largest-pt" cx="195.0" cy="212" r="3"/>
+  <text class="fig-text" x="195.0" y="156" text-anchor="middle">10</text>
+  <text class="fig-text" x="195.0" y="232" text-anchor="middle">0.25</text>
+  <path class="fig-line" d="M195.0 174 V202" marker-end="url(#largest-arrow)"/>
+  <circle class="largest-pt" cx="245.0" cy="166" r="3"/>
+  <circle class="largest-pt" cx="245.0" cy="212" r="3"/>
+  <text class="fig-text" x="245.0" y="156" text-anchor="middle">30</text>
+  <text class="fig-text" x="245.0" y="232" text-anchor="middle">0.75</text>
+  <path class="fig-line" d="M245.0 174 V202" marker-end="url(#largest-arrow)"/>
 </svg>
 ```
 

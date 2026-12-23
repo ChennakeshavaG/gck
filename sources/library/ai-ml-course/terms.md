@@ -150,6 +150,9 @@ of the course explains them.
 | min-max normalization | Rescaling a column so its smallest value is 0 and its largest is 1 (or another chosen range) |  | ml/week-03/06-feature-scaling |
 | z-score standardization | Rescaling a column to mean 0 and standard deviation 1: subtract the mean, divide by the standard deviation | z | ml/week-03/06-feature-scaling |
 | decimal scaling | Dividing a column by the power of ten that brings every value below 1 |  | ml/week-03/06-feature-scaling |
+| scaling by the largest value (max scaling, simple feature scaling) | Dividing a column by its largest value, or by its largest size when it has negative values; 0 and ratios are kept | x / max \|x\| | ml/week-03/06-feature-scaling |
+| robust scaling | Subtracting the median and dividing by the interquartile range, so that a few outliers change the scale very little |  | ml/week-03/06-feature-scaling |
+| row normalization | Dividing each row by its own L1 or L2 norm, so that every row has the same size; it does not put columns on a common scale |  | ml/week-03/06-feature-scaling |
 | feature selection, feature transformation | Keeping only the columns that help; turning a column into another form |  | ml/week-03/07-feature-engineering-binning-and-encoding |
 | principal component analysis (PCA) | A way to turn many columns into a few new ones that keep most of the variation; named only so far |  | ml/week-03/07-feature-engineering-binning-and-encoding |
 | discretization, binning | Turning a number column into a few ranges |  | ml/week-03/07-feature-engineering-binning-and-encoding |
