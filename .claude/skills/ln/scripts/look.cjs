@@ -11,8 +11,29 @@ const build = fs.readdirSync(cache).filter((d) => /^firefox-\d+$/.test(d)).sort(
 const apps = path.join(cache, build, 'firefox');
 const app = fs.readdirSync(apps).find((d) => d.endsWith('.app'));
 const geometry = fs.readFileSync(path.join(__dirname, '../../visuals/scripts/figure-geometry.js'), 'utf8').trim().replace(/;$/, '');
-setTimeout(() => { console.log('! stopped after 200 seconds'); process.exit(1); }, 200000);
+// At most four checks run at once: each takes one of four turns, a file that holds its process id.
+const turns = path.join(os.homedir(), 'Library/Caches/gck-test-slots/look');
+fs.mkdirSync(turns, { recursive: true });
+const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+async function takeTurn() {
+  for (;;) {
+    for (let n = 1; n <= 4; n++) {
+      const file = path.join(turns, `${n}.pid`);
+      try {
+        fs.writeFileSync(file, String(process.pid), { flag: 'wx' });
+        process.on('exit', () => fs.unlinkSync(file));
+        return;
+      } catch {
+        // Taken. If its check was stopped without tidying up, free the turn.
+        try { const pid = +fs.readFileSync(file, 'utf8'); if (pid && !alive(pid)) fs.unlinkSync(file); } catch {}
+      }
+    }
+    await new Promise((r) => setTimeout(r, 1500 + Math.random() * 1500));
+  }
+}
 (async () => {
+  await takeTurn();
+  setTimeout(() => { console.log('! stopped after 200 seconds'); process.exit(1); }, 200000);
   fs.mkdirSync(out, { recursive: true });
   const browser = await firefox.launch({ executablePath: path.join(apps, app, 'Contents/MacOS/firefox') });
   await Promise.all([[375, 'light'], [320, 'light'], [375, 'dark'], [320, 'dark']].map(async ([width, theme]) => {
