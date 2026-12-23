@@ -254,6 +254,32 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] introduction-to-machine-learning/week-08/08-nearest-neighbours-and-locally-weighted-regression
 - [ ] introduction-to-machine-learning/week-08: week page and link check
 
+### New ISM posts, written alongside weeks 1 to 5
+
+- [ ] introduction-to-statistical-methods/week-06/01-expectation-rules-and-variance
+- [ ] introduction-to-statistical-methods/week-06/02-the-cumulative-distribution-function
+- [ ] introduction-to-statistical-methods/week-06/03-continuous-random-variables-and-density
+- [ ] introduction-to-statistical-methods/week-06/04-joint-and-marginal-distributions
+- [ ] introduction-to-statistical-methods/week-06/05-joint-densities
+- [ ] introduction-to-statistical-methods/week-06/06-conditional-distributions
+- [ ] introduction-to-statistical-methods/week-06/07-the-bernoulli-and-binomial-distributions
+- [ ] introduction-to-statistical-methods/week-06: week page and link check
+- [ ] introduction-to-statistical-methods/week-07/01-the-poisson-distribution
+- [ ] introduction-to-statistical-methods/week-07/02-the-normal-distribution
+- [ ] introduction-to-statistical-methods/week-07/03-the-standard-normal-and-the-z-table
+- [ ] introduction-to-statistical-methods/week-07/04-normal-probabilities-worked
+- [ ] introduction-to-statistical-methods/week-07/05-the-normal-approximation-to-the-binomial
+- [ ] introduction-to-statistical-methods/week-07/06-populations-samples-and-statistics
+- [ ] introduction-to-statistical-methods/week-07: week page and link check
+- [ ] introduction-to-statistical-methods/week-08/01-the-sampling-distribution-of-the-mean
+- [ ] introduction-to-statistical-methods/week-08/02-the-central-limit-theorem
+- [ ] introduction-to-statistical-methods/week-08/03-probabilities-for-a-sample-mean
+- [ ] introduction-to-statistical-methods/week-08/04-the-sampling-distribution-of-a-proportion
+- [ ] introduction-to-statistical-methods/week-08/05-confidence-intervals-and-sample-size
+- [ ] introduction-to-statistical-methods/week-08/06-the-t-chi-square-and-f-distributions
+- [ ] introduction-to-statistical-methods/week-08/07-hypothesis-testing-with-the-z-test
+- [ ] introduction-to-statistical-methods/week-08: week page and link check
+
 ## 6. MFML week pages again (settled, final, written by Opus 4.6)
 
 - [ ] mathematical-foundation-to-machine-learning/week-01: week page, final
