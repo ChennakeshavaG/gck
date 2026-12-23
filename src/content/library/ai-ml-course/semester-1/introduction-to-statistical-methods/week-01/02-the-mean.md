@@ -1,70 +1,91 @@
 ---
-title: "[Draft] The mean, and what a measure of central tendency is"
+title: "The mean, and what a measure of central tendency is"
 date: 2026-10-24
-description: "How one number can stand for a whole data set, how the mean is worked out from a list and from a table of counts, why the distances from the mean always add up to zero, and what one extreme value does to it."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "The arithmetic mean, built from scratch: its formula for a list and a frequency table, why deviations sum to zero, and how one extreme value can pull it off centre."
 ---
 
-A data set of a hundred values is hard to compare or act on; one number that stands for all of them is easy. The mean is the number used most often for this, and machine learning uses it all the time: to fill a missing value ([Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/)) and as the first step of z-score standardization, which rescales a column to mean 0 ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)). Those posts gave it in one line, as the total divided by the count.
+## One number for a hundred
 
-## One number for a whole data set
+A hundred values are hard to compare or act on. One number standing for all of them is easy. The mean is the number used most often for this, and you have already met it twice: once to [fill a missing value](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/) in a column, and once as the first step of [z-score standardization](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/), which rescales a column to mean 0 and standard deviation 1. Both of those posts gave it in one line, total divided by count. This post builds it properly.
 
-The time it takes to get ready, from getting out of bed to leaving home, rounded to the nearest minute, was recorded on ten work days in a row. The question is how long getting ready takes, answered with one number.
+Here is a small data set to work with: the time to get ready in the morning, out of bed to leaving home, to the nearest minute, for ten work days in a row. The question is: how long does getting ready take, in one number?
 
 ```figure
 times
-Ten mornings. The mean, 39.6 minutes, sits among the values. The largest value, 52, is also a single number, but it describes only the slowest morning.
+Ten getting-ready times as dots on a number line, with the mean at 39.6 minutes and the largest value, 52, alone at the right edge.
 ```
 
-The mean is a good answer: it lies in the middle of the ten values, and every value helped to set it. The largest value is a poor answer, because it describes one morning at the edge and says nothing about the other nine.
+The mean, 39.6 minutes, is a good answer. It sits among the values, and every value helped to set it. The largest value, 52, is also one number, but it is a poor answer: it describes only the slowest morning and says nothing about the other nine.
 
-A **measure of central tendency** is a single number that describes the centre of a data set, so that it can stand for the whole set. It reduces, or summarizes, many values to one. The three in common use are the mean, the [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) (the middle value once the data are sorted) and the [mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/) (the value that turns up most often). Each picks out the centre in its own way, and the three can disagree, which is the subject of [Symmetric and skewed data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/).
+## Measures of central tendency
 
-## The mean of a list
+A **measure of central tendency** is a single number describing the centre of a data set, so that it can stand for the whole set. It reduces, or summarises, many values to one.
 
-The **mean**, also called the arithmetic average, is the sum of the values divided by how many there are:
+Three measures are in common use. The mean is the one this post covers. The other two are the [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) (the middle value of the sorted data) and the [mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/) (the value that turns up most often). Each picks the centre in its own way, and they [can disagree](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/).
+
+## Mean of a list
+
+The **mean**, also called the arithmetic average, is the sum of the values divided by how many there are. It needs at least one value, and all the values must be numbers that can be added.
 
 $$
-\bar{x} = \frac{\sum x}{n} = \frac{x_1 + x_2 + \dots + x_n}{n}
+\bar{x} = \frac{\sum x}{n}
 $$
 
-Here $x_1$ to $x_n$ are the values, $n$ is how many there are, and $\sum x$ (capital sigma, for "sum") is their total. $\bar{x}$, read "x bar", is the mean. Books also write $\bar{Y}$ or $\bar{X}$, after the letter that names the variable. $\bar{x}$ is also called the **sample mean**, because it is the mean of the values actually collected, a sample ([Sampling and imbalanced data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/05-sampling-and-imbalanced-data/)). The mean of every case there could be, the whole population, is written $\mu$ (mu). [Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) also writes $\mu$, for the mean of the column being scaled.
+$x_1$ to $x_n$ are the values. $n$ is how many there are. $\sum x$ is their total, $x_1 + x_2 + \dots + x_n$. The symbol $\sum$ (capital sigma) means "add up what follows". $\bar{x}$, read "x bar", is the mean. Some books write $\bar{Y}$ or $\bar{X}$ instead, after the letter naming the variable.
+
+$\bar{x}$ is also called the **sample mean**: the mean of the values actually collected, a [sample](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/05-sampling-and-imbalanced-data/). The mean of every possible case, the whole population, is written $\mu$ ("mu"). The [feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) post also writes $\mu$, for the mean of the column being scaled.
+
+For the ten getting-ready times, in day order: 39, 29, 43, 52, 39, 44, 40, 31, 44, 35. Their total is 396. The count is 10. So $396 / 10 = 39.6$ minutes.
 
 ```figure
 ready
-The mean of the ten times in three steps: the values, their total, and the total divided by the count.
+The mean of the ten times in three steps: the values, their total 396, and 396 divided by 10 giving 39.6 minutes.
 ```
 
-The mean takes the unit of the data. The times are in minutes, so the mean is 39.6 minutes; a mean of weights in kilograms is in kilograms.
+The unit of the mean is the unit of the data. The mean has no unit of its own. Here it is minutes, because the times are in minutes. For weights in kilograms it would be kilograms.
 
-No morning took 39.6 minutes. Every time was rounded to a whole minute, so 39.6 cannot be one of them. A mean need not be one of the values, and often is not.
+No morning actually took 39.6 minutes: every time was rounded to a whole minute. A mean need not be one of the values, and often is not.
 
 ## The mean as a balance point
 
-How far a value lies from the mean, with its sign, is its **deviation from the mean**: $x_i - \bar{x}$. A value below the mean has a negative deviation and one above has a positive deviation. The first morning took 39 minutes, so its deviation is $39 - 39.6 = -0.6$.
+The **deviation from the mean** is how far a value lies from the mean, with its sign: $x_i - \bar{x}$, where $x_i$ is the value number $i$. A value below the mean gives a negative deviation, one above gives a positive deviation, and one equal to the mean gives zero.
+
+For the first morning: $39 - 39.6 = -0.6$. All ten, in day order: $-0.6$, $-10.6$, $+3.4$, $+12.4$, $-0.6$, $+4.4$, $+0.4$, $-8.6$, $+4.4$, $-4.6$.
+
+The deviations below the mean add to $-25$. Those above add to $+25$. The total of all ten is 0.
 
 ```figure
 balance
-Each row is one day, in order. The deviations below the mean add to −25 and those above add to +25, so all ten add to 0.
+One row per day, a line from the mean to each value showing its deviation. The negatives total minus 25, the positives total plus 25, and the sum is 0. A pivot sits under the mean.
 ```
 
-The deviations from the mean always add to zero, for any data set. The proof takes one line. Subtracting $\bar{x}$ from each of the $n$ values subtracts $n\bar{x}$ in all, and the formula for the mean says that the values add to $n\bar{x}$:
+This is always zero, for any list of numbers with its own mean. The reason is that subtracting $\bar{x}$ from each of $n$ values takes away $n\bar{x}$ in all, and by the formula of the mean the values themselves add to $n\bar{x}$:
 
 $$
 \begin{aligned}
-\sum_{i=1}^{n} (x_i - \bar{x}) &= \sum_{i=1}^{n} x_i - n\bar{x} \\
-&= n\bar{x} - n\bar{x} = 0
+\sum_{i=1}^{n}
+  (x_i - \bar{x})
+  &= \sum_{i=1}^{n} x_i
+     - n\bar{x} \\
+  &= n\bar{x}
+     - n\bar{x} = 0
 \end{aligned}
 $$
 
-The signs make the sum zero. Without them the ten distances would add to 50, and nothing would cancel.
+As a second check: five heights in centimetres are 165, 170, 162, 158, 155. The total is 810 and the mean is 162. The deviations are 3, 8, 0, $-4$, $-7$. The positives total 11, the negatives total $-11$, and $11 - 11 = 0$.
 
-Before reading on, work out what the ten deviations from 40, in place of 39.6, add up to.
+The signs are what make the sum zero. If you take the ten distances without signs, they total 50 and nothing cancels.
 
-Each value loses 40, so the ten lose 400 between them, and the sum is $396 - 400 = -4$. For any number $c$ the sum is $\sum x_i - nc$, which is zero only when $c = \bar{x}$. So the mean is the one point from which the pulls to the left and the pulls to the right are equal. If each value were a weight on a ruler, the ruler would balance on the mean, which is why the figure draws a pivot there.
+Before reading on, try this: if you subtract 40 from each of the ten getting-ready times instead of 39.6, what does the sum of those ten deviations come to?
 
-## The mean of a frequency table
+Each value loses 40, so the ten values lose $10 \times 40 = 400$ in all. The values add to 396, so $396 - 400 = -4$. For any number $c$, the sum of $x_i - c$ is $\sum x_i - nc$. That sum is zero only when $c = \bar{x}$. So the mean is the one point with equal pull from the left and from the right.
 
-Data often come as values with counts. The hours of TV watched in a day by 332 children in Bengaluru were recorded like this:
+The picture to have in mind: equal weights on a weightless ruler, one weight at each value. The ruler balances on the mean. That is what the pivot in the figure shows.
+
+## Mean of a frequency table
+
+Data often come as values with counts. Here is a survey of hours of TV watched in a day, from 332 children in Bengaluru:
 
 | $x$, hours | $f$, children |
 | --- | --- |
@@ -73,12 +94,16 @@ Data often come as values with counts. The hours of TV watched in a day by 332 c
 | 3 | 98 |
 | Total | 332 |
 
-The number of times a value occurs is its **frequency**, $f$: 104 children watched 1 hour, so the frequency of 1 is 104. A table of values with their frequencies is a **frequency distribution**. Before reading the figure, work out how many hours the 332 children watched in all, and the mean per child.
+The **frequency**, $f$, is the number of times a value occurs. 104 children watched 1 hour, so the frequency of 1 is 104. A table of values with their frequencies is called a **frequency distribution**.
+
+How many hours of TV were watched in all, and what is the mean per child?
 
 ```figure
 tv
-The TV data in three steps. Laid on its side, each bar becomes a block as wide as its children and as tall as their hours, so its area is the hours watched. Spread evenly over all 332 children, the same 658 hours make one flat block 1.98 hours tall.
+The TV data as bars, then each bar on its side as a block, as wide as its children and as tall as the hours each one watched, so its area is the total hours for that group: 104, 260 and 294. The same 658 hours spread evenly over 332 children give a flat block 1.98 hours tall, the mean.
 ```
+
+You cannot simply add 104, 130 and 98 for the total hours: that sum, 332, counts children, not hours. 104 children watched 1 hour each, 130 watched 2 each, and 98 watched 3 each. So you multiply each value by its frequency to get the column $fx$, then add.
 
 | $x$, hours | $f$, children | $fx$ |
 | --- | --- | --- |
@@ -87,52 +112,88 @@ The TV data in three steps. Laid on its side, each bar becomes a block as wide a
 | 3 | 98 | 294 |
 | Total | 332 | 658 |
 
-The total is not $104 + 130 + 98$. That sum, 332, counts children, not hours. The 104 children each watched 1 hour, the 130 each watched 2 and the 98 each watched 3, so each value is multiplied by its frequency, the column $fx$, and the products are added. The mean divides that total by the number of values, which is the number of children:
+Then divide by the number of values, here the number of children:
 
 $$
 \bar{x} = \frac{\sum f x}{N}
 $$
 
-Here $fx$ is a value times its frequency, $\sum fx$ is the total over all rows, and $N = \sum f$ is the total of the frequencies, the number of values in all. For the children:
+$fx$ is a value times its frequency. $\sum fx$ is the total over all rows. $N = \sum f$ is the total of the frequencies, the number of values in all.
 
 $$
 \begin{aligned}
-\bar{x} &= \frac{104 + 260 + 294}{104 + 130 + 98} \\
-&= \frac{658}{332} \approx 1.98 \text{ hours}
+\bar{x}
+  &= \frac{104 + 260 + 294}
+          {104 + 130 + 98} \\
+  &= \frac{658}{332}
+     \approx 1.98
+     \text{ hours}
 \end{aligned}
 $$
 
-The 1.98 is the mean, and its unit is hours, the unit of the values. It says that the 332 children watched 1.98 hours each on average, and 658 hours between them. No child watched 1.98 hours: the values are 1, 2 and 3.
+The mean is 1.98 hours per child on average, with 658 hours between them. Its unit is hours, the unit of the values. No child watched 1.98 hours: the recorded values are 1, 2 and 3.
 
-The divisor is 332, not 3. The table has 3 rows, but it holds 332 values. Dividing 658 by 3 would give about 219 hours per row, which describes nothing. The plain average of the three values, $(1 + 2 + 3) / 3 = 2$, is wrong too, though close: it treats each value as if one child had watched it.
+The divisor is 332, not 3. There are 3 rows but 332 values. $658 / 3$ is about 219 hours per row, which describes nothing useful. The plain average of the three distinct values, $(1 + 2 + 3) / 3 = 2$, is wrong too, though close. It counts each value as if one child had watched it. It gives the right mean only by luck, or when all frequencies happen to be equal.
 
-Some books call such a table **grouped data**. A plain list, with every value written out, is then called **ungrouped data**. Most use that name for values put into ranges, such as 0 to 1 hour, where the middle of each range stands in for its values and the mean is only an estimate. Here the values are exact, and so is the mean.
+Some books call a table like this **grouped data** and a plain list with every value written out **ungrouped data**. Most books, though, keep "grouped" for values put into ranges, such as 0 to 1 hour. There the middle of each range stands in for its values, and the mean is only an estimate. Here the values are exact, so the mean is exact.
 
 ## One formula, not two
 
-The mean of a list is the mean of a frequency table in which every frequency is 1. Each value is multiplied by 1, and $N = 1 + 1 + \dots + 1 = n$, so $\sum fx / N$ becomes $\sum x / n$. The ten times even have two repeats, 39 and 44, so they can be written as a frequency table:
+A plain list is a frequency table where every frequency is 1. Each value times 1 is itself, and $N = 1 + 1 + \dots + 1 = n$, so $\sum fx / N$ becomes $\sum x / n$.
 
-| $x$, minutes | $f$, days | $fx$ |
+The ten getting-ready times have two repeats, 39 and 44. Written as a frequency table:
+
+| $x$, min | $f$, days | $fx$ |
 | --- | --- | --- |
-| 29, 31, 35, 40, 43, 52 | 1 each | 230 |
+| 29,31,35,40,43,52 | 1 each | 230 |
 | 39 | 2 | 78 |
 | 44 | 2 | 88 |
 | Total | 10 | 396 |
 
-The total and the count are the same as before, so the mean is the same, 39.6. For the TV data in SQL terms, the frequency table is `SELECT hours, COUNT(*) AS cnt ... GROUP BY hours`. The mean of the raw rows is `AVG(hours)`, and from the grouped rows it is `SUM(hours * cnt) * 1.0 / SUM(cnt)`. Without the `* 1.0`, many databases divide one whole number by another as whole numbers and return 1. Taking `AVG(hours)` over the three grouped rows gives the wrong answer, 2.
+Same total, same count, same mean: 39.6.
+
+If you work in SQL and the TV data is stored as one raw row per child with no nulls in the `hours` column:
+
+```sql
+-- frequency table
+SELECT hours, COUNT(*) AS cnt
+FROM   tv
+GROUP BY hours;
+
+-- mean of the raw rows
+SELECT AVG(hours) FROM tv;
+
+-- mean from the frequency table,
+-- saved as tv_grouped
+SELECT SUM(hours * cnt) * 1.0
+       / SUM(cnt)
+FROM   tv_grouped;
+```
+
+Without `* 1.0`, some databases (SQLite and SQL Server among them) divide a whole number by a whole number as whole numbers and return 1. SQL Server also averages a whole-number column in whole numbers, so there you would write `AVG(hours * 1.0)`. And `AVG(hours)` over the three grouped rows gives 2, the wrong plain average of the three distinct values.
 
 ## Every value counts
 
-Every value contributes to the mean, which is why it is called the most stable of the three measures: for data shaped roughly like a bell, the means of repeated samples vary less from sample to sample than their medians do. That holds only while no value lies far from the rest: because every value counts, one extreme value moves the mean too.
+Every value contributes to the mean. That is why the mean is called the most stable of the three measures of central tendency: for data shaped roughly like a bell, the means of repeated [samples](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/05-sampling-and-imbalanced-data/) vary less from sample to sample than their medians do.
+
+But that stability holds only while no value lies far from the rest. Because every value counts, one extreme value moves the mean as well.
+
+Ten students take a test marked out of 100. Nine of the marks are 58, 62, 64, 66, 67, 68, 69, 70, 70, totalling 594.
+
+If the tenth mark is 70, the mean is $664 / 10 = 66.4$. If the tenth mark is 99, the mean is $693 / 10 = 69.3$, even though the next best mark is 70. One mark moved by 29, the mean moved by 2.9, and the other nine did not change. The mean is now above the marks of 7 of the 10 students.
 
 ```figure
 pull
-The same nine marks in both rows, and only the tenth changes. Moved 29 marks up, it lifts the mean by 2.9, above the marks of 7 of the 10 students.
+The same nine marks in two rows. Top: tenth mark at 70, mean 66.4. Bottom: tenth mark at 99, mean 69.3, with 7 marks below it and 3 above.
 ```
 
-Ten students wrote a test marked out of 100. In the bottom row one student scored 99 and the next best scored 70. The 99 pulls the mean up from 66.4 to 69.3, though the other nine marks did not change: one mark out of ten moved the mean by 2.9. The further out the one value lies, or the fewer the values, the bigger the pull. A value far from the rest like this is an **outlier**. It may be a mistake or a true case, and only checking tells which ([Data quality, noise and outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)).
+An **outlier** is a value far from the rest. It may be a mistake or a true case; only [checking](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/) tells which.
 
-Before trying the demo, predict how far the mean moves when the tenth mark goes from 70 to 100.
+The rule: moving one of $n$ values by $d$, with the others fixed, moves the mean by $d / n$. The reason is that the total changes by $d$ and the count stays the same. A further move pulls harder, and fewer values also pull harder. A move ten times as long pulls ten times as hard.
+
+How far does the mean move when the tenth mark goes from 70 to 100? Try to answer before dragging the demo below.
+
+The mark moves 30, and the mean moves a tenth of that: 3. The other nine marks stay put. Try it:
 
 ```js canvas title="Move one mark" size=340x240 hide-code
 // Ten marks out of 100. Nine stay where they are; the tenth, drawn
@@ -248,66 +309,95 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 //
 draw();
 ```
 
-The mean moves by a tenth of the move, 3 marks for 30, while the other nine marks stay where they are. In general, moving one of $n$ values by $d$ moves the mean by $d / n$. The mean follows the value as far as it goes, so a value ten times further out pulls ten times harder. The [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) does not move at all when the largest value moves further out.
+By contrast, with three or more values the [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) does not move at all when the largest value moves further out.
 
-The mean is also easy to compute. It needs only a running total and a count, so the mean of a stream of values can be kept up to date without storing the values, as a monitoring system does for the average response time of a service. The median needs the values sorted.
+The mean is also easy to compute. It needs only a running total and a count. You can keep the mean of a stream up to date without storing the values, such as the average response time in a monitoring system. An exact median, on the other hand, needs the values stored and put in order.
 
 ## Centering data
 
-The fact that deviations add to zero is the basis of a common step in preparing data for machine learning. **Centering** a column means subtracting its mean from every value. Each new value is the old value's deviation, so the new values add to zero and their mean is 0.
+The fact that deviations from the mean add to zero is the basis of a common step in preparing data for machine learning.
+
+**Centering** a column means subtracting its mean from every value. Each new value is the old value's deviation from the mean. So the new values add to zero, and the new mean is 0.
 
 ```figure
 center
-The ten times before and after centering, on one axis. The whole set moves 39.6 to the left; the gaps between the dots do not change.
+The ten getting-ready times before and after centering, on one axis. The whole set moves 39.6 to the left; the gaps between dots stay the same.
 ```
 
-A centered value says at once whether it is above or below the mean and by how much: $-10.6$ is a morning 10.6 minutes quicker than the mean.
+A centered value tells you at once whether the original was above or below the mean, and by how much. For example, $-10.6$ means a morning 10.6 minutes quicker than the mean.
 
-Centering is the first half of z-score standardization ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)). The second half divides each centered value by the standard deviation, the typical distance of the values from their mean ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)); week 2 builds it in full. The result has mean 0 and standard deviation 1, and data treated this way is often called normalized. The name is shared with min-max normalization, a different rescaling that moves the smallest value to 0 and the largest to 1.
+Centering is the first half of [z-score standardization](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/). The second half is dividing each centered value by the [standard deviation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/), the typical distance of the values from their mean (which you may have [first met](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) as a way to spot outliers). The standard deviation must not be zero, so the values must not all be equal. The result has mean 0 and standard deviation 1, and is often called normalized. That is the same name as min-max normalization, which is a different rescaling that sends the smallest value to 0 and the largest to 1.
 
-Outliers are dealt with before scaling, because one extreme value moves the mean and so moves every centered value. Dealing with an outlier means checking it first. A mistyped mark of 990 is removed or corrected; a real score of 99 is part of the data.
+Outliers should be dealt with before scaling, because one extreme value moves the mean, which in turn moves every centered value. Dealing with an outlier means checking it first. A mistyped mark of 990 would be removed or corrected. A real score of 99 is part of the data and stays.
 
 ## When to use the mean
 
-The mean suits a column when these hold:
+The mean works well when:
 
-- The data are numbers that can be added, at the interval or ratio level of measurement ([Types of data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/)). The mean of shirt colours, or of ratings such as "poor, fair, good", has no meaning.
+- The data are numbers that can be added, at the [interval or ratio level](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/) (interval means equal steps, ratio means equal steps and a true zero). The mean has no meaning for shirt colours, or for ratings such as "poor, fair, good".
 - No extreme value or outlier pulls it away from where most values lie.
-- A stable figure is wanted, one that changes little from one sample to the next.
-- Other measures are to be computed from it: the standard deviation, the coefficient of variation (the standard deviation divided by the mean) and the skewness, a number for how lopsided the data are ([Symmetric and skewed data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/)), all start from the mean.
+- A stable figure is wanted, one that changes little from sample to sample (this holds for roughly bell-shaped data, as described above).
+- Other measures are to be worked out from it: the [standard deviation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/), the coefficient of variation (standard deviation divided by the mean, for ratio data with a mean that is not zero), or [skewness](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/) (a number for how lopsided the data are).
 
-When there are outliers, the median or the mode often describes a typical value better, as [The mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/) and [The median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) show. Some questions still need the mean: a total, such as the hours of TV watched by all the children, is the mean times the count.
+When outliers are present, the [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) or [mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/) often describes a typical value better.
+
+Some questions still need the mean even when outliers are present, because the total equals the mean times the count. Example: the total hours of TV watched by all the children is the mean, $658 / 332$, times 332, which is 658 hours, and no other measure gives that.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $x_i$ | "x i": the value number $i$ in the list |
+| $n$ | "n": how many values the list has |
+| $\sum$ | "sum of" (capital sigma): add up what follows |
+| $\bar{x}$ | "x bar": the mean of the values collected, the sample mean |
+| $\mu$ | "mu": the mean of the whole population |
+| $x_i - \bar{x}$ | "x i minus x bar": deviation of a value from the mean |
+| $f$ | "f": frequency, how many times a value occurs |
+| $N$ | "capital N": total of the frequencies, number of values in all |
+| $d$ | "d": how far one value is moved |
 
 ## What to remember
 
-- A measure of central tendency is one number that describes the centre of a data set. The three are the mean, the median and the mode.
-- The mean of a list is $\sum x / n$. For a frequency table it is $\sum fx / N$, where $N$ is the total of the frequencies, not the number of rows. A list is a table with every frequency 1.
-- The mean has the unit of the data, and it need not be one of the values.
-- The deviations from the mean, with their signs, add to zero, and the mean is the only point for which that is true.
-- Moving one of $n$ values by $d$ moves the mean by $d / n$, so one extreme value can pull it away from most of the data.
-- Centering subtracts the mean, leaving mean 0. Dividing by the standard deviation as well is z-score standardization.
+- A **measure of central tendency** is one number describing the centre of a data set. The three common ones are the mean, the median and the mode.
+- For a list: $\sum x / n$. For a frequency table: $\sum fx / N$, where $N$ is the total of the frequencies, not the number of rows. A list is a table with every frequency 1.
+- The mean has the unit of the data and need not be one of the values.
+- Deviations from the mean, with their signs, add to zero. This is true for no other point.
+- Moving one of $n$ values by $d$ moves the mean by $d / n$. One extreme value can pull it away from most of the data.
+- Centering subtracts the mean, leaving a new mean of 0. Dividing by the standard deviation as well gives z-score standardization.
 
 ## Test yourself
 
-1. Twenty people were asked how many cups of coffee they drink a day: 4 said 0, 7 said 1, 6 said 2 and 3 said 3. Find the mean, give its unit, and say why the total is not divided by 4.
+1. Twenty people were asked how many cups of coffee they drink in a day: 4 said 0, 7 said 1, 6 said 2, 3 said 3. Find the mean, state its unit, and explain why the total is not divided by 4.
+
 2. Find the error: "For the TV data, the mean is $(1 + 2 + 3) / 3 = 2$ hours."
-3. The values 4, 7, 9, 10 and 15 have mean 9. Write down the five deviations and check their sum. Then find the sum of the deviations from 10, without writing them down.
-4. Build a set of four whole numbers whose mean is 5 and none of which is 5.
-5. Ten marks have mean 66.4. One of them is changed from 70 to 40. What is the new mean?
-6. Center the values 2, 4 and 9, and sketch them before and after as dots on one line, with the mean marked each time. Which part of z-score standardization have you done, and what is the other part?
+
+3. The values 4, 7, 9, 10, 15 have mean 9. Write the five deviations and check their sum. Then find the sum of the deviations from 10, without writing them all out.
+
+4. Build a set of four whole numbers with mean 5, where none of the numbers is 5.
+
+5. Ten marks have mean 66.4. One mark is changed from 70 to 40. What is the new mean?
+
+6. Center the values 2, 4 and 9. Sketch the original and centered values as dots on one line, with the mean marked each time. Which part of z-score standardization have you done, and what is the other part?
 
 > **Answers.**
 >
-> 1. $\sum fx = 0 + 7 + 12 + 9 = 28$ and $N = 20$, so the mean is $28 / 20 = 1.4$ cups a day. The table has 4 rows but holds 20 values, one per person, so the divisor is 20.
-> 2. The plain average of the three values treats each as if one child had watched it. The values occur 104, 130 and 98 times, so the mean is $658 / 332 \approx 1.98$ hours.
-> 3. The deviations are $-5$, $-2$, $0$, $1$ and $6$, and $-5 - 2 + 0 + 1 + 6 = 0$. From 10 the sum is $\sum x - 5 \times 10 = 45 - 50 = -5$.
-> 4. One answer: 2, 4, 6 and 8, whose total is 20, and $20 / 4 = 5$.
+> 1. $\sum fx = 0 + 7 + 12 + 9 = 28$. $N = 20$. Mean $= 28 / 20 = 1.4$ cups a day. The table has 4 rows, but there are 20 values, one per person. Dividing by 4 would treat each row as one person.
+>
+> 2. It treats each distinct value (1, 2, 3) as if one child had watched it. They occur 104, 130 and 98 times. The correct mean is $658 / 332 \approx 1.98$ hours.
+>
+> 3. Deviations: $-5$, $-2$, 0, 1, 6. Sum: 0. From 10: $\sum x_i - nc = 45 - 5 \times 10 = -5$.
+>
+> 4. One answer: 2, 4, 6, 8. Total 20, $20 / 4 = 5$.
+>
 > 5. The total falls by 30, so the mean falls by $30 / 10 = 3$, to 63.4.
-> 6. The mean is $15 / 3 = 5$, so the centered values are $-3$, $-1$ and $4$, with mean 0. The dots keep their gaps and move 5 to the left. That is the first part of z-score standardization; the second divides each centered value by the standard deviation.
+>
+> 6. Mean $= 15 / 3 = 5$. Centered values: $-3$, $-1$, 4. New mean: 0. The dots keep their gaps but move 5 to the left. This is the first part of z-score standardization (centering). The second part is dividing each centered value by the standard deviation.
 
 ## Figures
 

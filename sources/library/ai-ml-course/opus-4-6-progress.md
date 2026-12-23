@@ -130,7 +130,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 ## 4. Statistics (ISM) weeks 1 to 5 (existing), then 6 to 8 (new, listed once mapped)
 
 - [x] introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement
-- [ ] introduction-to-statistical-methods/week-01/02-the-mean
+- [x] introduction-to-statistical-methods/week-01/02-the-mean
 - [ ] introduction-to-statistical-methods/week-01/03-the-mode
 - [ ] introduction-to-statistical-methods/week-01/04-the-median
 - [ ] introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions
