@@ -1,124 +1,298 @@
 ---
-title: "[Draft] Scoring a regression network, and making training work"
+title: "Scoring a regression network, and making training work"
 date: 2026-11-15
-description: "A trained network is judged on rows it never saw, with scores that say how far off it is in the units of the target. Training goes well when the features are scaled, the learning rate is chosen by watching the loss, and a clear rule says when to stop."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Four scores for a regression model, what makes an RMSE acceptable, and the practical side of gradient descent: learning rate, stopping, scaling, and debugging."
 ---
 
-A neuron trained by gradient descent ([One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/), [Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/)) still has to be judged on data it has not seen, and training it can go wrong in a few typical ways. Judging takes a test set and a few scores. Making training work comes down to a handful of habits: choose the learning rate by watching the loss, stop on a clear rule, start the weights sensibly, and scale the features.
+A [single neuron with identity activation](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/) trained by [gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) can find a straight line through data. Two questions remain. First, is the line any good on data it has never seen? Second, when training goes wrong, what do you look at?
+
+This post answers both. We start with how to score the trained model, then work through the practical decisions that make training behave: the learning rate, when to stop, where to start the weights, and how to scale the features. At the end is a debugging checklist you can tape to your monitor.
 
 ## Training error and test error
 
-```figure
-split
-The 392 cars of the Auto MPG notebook, split 80 to 20. The same formula is computed on each part; only the test part says how the model does on new cars.
-```
-
-The training error is the mean squared error on the training rows; the same formula on the test rows gives the test error:
-
-$$
-\text{MSE}_{train} = \frac{1}{N_{train}} \sum_{i \in \text{train}} \left( \hat y^{(i)} - y^{(i)} \right)^2
-\qquad
-\text{MSE}_{test} = \frac{1}{N_{test}} \sum_{i \in \text{test}} \left( \hat y^{(i)} - y^{(i)} \right)^2
-$$
-
-Here $N_{train}$ and $N_{test}$ count the rows in each part, $\hat y^{(i)}$ is the prediction for row $i$ and $y^{(i)}$ its true value. Only the rows and the count change. Neither has the $\frac{1}{2}$ of the loss $J$ that training lowers: they are scores for a person to read, and the half only tidies the derivative ([Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/)).
-
-The test error is the one that counts. A model can fit its training rows closely and still do badly on new ones, which is called overfitting ([Bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/)). So the test rows are kept out of everything that shapes the model, including settings such as the learning rate, which are chosen on a separate validation set ([Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). How much to hold back depends on the size of the data. Splits of 90 to 99 percent for training suit large data sets, where 1 percent of a million rows is still 10,000 test rows, while the notebook keeps 20 percent of its 392 cars so that the test score rests on 79 of them.
-
-## Four scores on one small example
-
-Mean squared error and its root were met in [How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/), and all four scores below are taught in full in [Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/). Here they are worked once on the three rows of [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/): true values $y = (1, 2, 3)$ and predictions $\hat y = (1.2, 1.9, 2.8)$.
-
-```figure
-scores
-Each column feeds one score. The squared errors give MSE and RMSE, the sizes of the errors give MAE, and the squared distances from the mean of y give the bottom of R-squared.
-```
+The model is scored by mean squared error, [the same formula we first met in week 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/). The only thing that changes is which rows you feed it.
 
 $$
 \begin{aligned}
-\text{MSE} &= \frac{1}{N} \sum_{i=1}^{N} \left( y^{(i)} - \hat y^{(i)} \right)^2 \\
-\text{RMSE} &= \sqrt{\text{MSE}} \\
-\text{MAE} &= \frac{1}{N} \sum_{i=1}^{N} \left| y^{(i)} - \hat y^{(i)} \right| \\
-R^2 &= 1 - \frac{\sum_i \left( y^{(i)} - \hat y^{(i)} \right)^2}{\sum_i \left( y^{(i)} - \bar y \right)^2}
+\text{MSE}_{\text{train}} &= \frac{1}{N_{\text{train}}}
+  \sum_{\text{train}} (y_i - \hat{y}_i)^2 \\
+\text{MSE}_{\text{test}} &= \frac{1}{N_{\text{test}}}
+  \sum_{\text{test}} (y_i - \hat{y}_i)^2
 \end{aligned}
 $$
 
-The bars $|\cdot|$ mean the size of a number without its sign, and $\bar y$ ("y bar") is the mean of the true values, here 2. The top of the $R^2$ fraction is the residual sum of squares, $SS_{res} = 0.09$; the bottom is the total sum of squares, $SS_{tot} = 2$.
+Here $y_i$ is the true value of row $i$ and $\hat{y}_i$ is the model's prediction. $N_{\text{train}}$ and $N_{\text{test}}$ are the number of rows in each part.
 
-- **MSE** (mean squared error), 0.030, is in the units of $y$ squared, which are hard to picture.
-- **RMSE** (root mean squared error), 0.173, is back in the units of $y$: a typical miss is about 0.17.
-- **MAE** (mean absolute error), 0.167, is the average size of a miss. Nothing is squared, so it is less sensitive to outliers: an error of 3 adds 3 to its sum and 9 to the sum of squares. Had the third prediction missed by 3, the MAE would rise from 0.167 to 1.1 and the RMSE from 0.173 to 1.737.
-- **R-squared**, 0.955, compares the model with predicting the mean of $y$ for every row. The model's squared misses add to 0.09 against 2 for the mean, so it removes 95.5 percent of them.
+Notice there is no $\frac{1}{2}$. The loss function $J$ used during training [includes a half to tidy the derivative](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/), but a score is for a person to read, so we use the plain mean of the squared errors. When $J = \frac{1}{2N}\sum e_i^2$, the relationship is $\text{MSE} = 2J$ on the same rows.
 
-$R^2 = 1$ is a perfect fit, and $R^2 = 0$ means the model does no better than the mean. $R^2 < 0$, worse than the mean, cannot happen on the training rows of a least squares fit with a bias term, trained to its lowest loss, but it can on test rows. A common rule of thumb calls $0.7 < R^2 < 0.9$ a good fit; what counts as good depends on how noisy the target is, so treat it as a starting point.
+In [the car program](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/) (horsepower in, MPG out), the 392 cars are split: 313 training rows set $w$ and $b$, and 79 test rows judge the result.
 
-The notebook of [The perceptron rule against gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/) gives real numbers. Its test MSE is 22.15 MPG squared, so its test RMSE is $\sqrt{22.15} \approx 4.7$: a typical prediction is off by about 4.7 miles per gallon. Its training loss settles at 0.388 on standardized MPG, which has been rescaled to mean 0 and variance 1 (standardization is explained under Feature scaling below). Since $R^2 = 1 - \text{MSE} / \text{variance of } y$, the training $R^2$ is $1 - 0.388 = 0.61$. That is below the rule of thumb. No straight line through horsepower alone can do better; the cars lie on a curve, which a line cannot follow.
+```figure
+split
+The 392 cars split into 313 training rows and 79 test rows.
+```
+
+Test error is the one that counts. A model can fit its training rows closely and still do badly on new data. That is [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/). To prevent any leakage, the test rows are kept out of everything that shapes the model, including settings like the learning rate. Those settings are chosen on a separate [validation set](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/).
+
+How much to hold back depends on the size of the data. With a million rows, 1 percent is still 10,000 test rows, so 90 to 99 percent for training is fine. The cars have only 392 rows, so about 20 percent is held out, giving 79 test rows.
+
+## Four scores on one small example
+
+Take the three rows from [the loss bowl post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/): true values $y = (1, 2, 3)$, predictions $\hat{y} = (1.2, 1.9, 2.8)$.
+
+The errors are $e_i = y_i - \hat{y}_i$: that gives $-0.2, \; 0.1, \; 0.2$. Squaring: $0.04, \; 0.01, \; 0.04$, sum $0.09$. Taking the absolute value instead: $0.2, \; 0.1, \; 0.2$, sum $0.5$.
+
+```figure
+scores
+Worked table for three rows, with the four scores computed from the sums.
+```
+
+The [four regression scores](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/) are defined as follows.
+
+$$
+\begin{aligned}
+\text{MSE} &= \frac{1}{N}
+  \sum_{i=1}^{N} (y_i - \hat{y}_i)^2 \\
+\text{RMSE} &= \sqrt{\text{MSE}} \\
+\text{MAE} &= \frac{1}{N}
+  \sum_{i=1}^{N}
+  \lvert y_i - \hat{y}_i \rvert \\
+R^2 &= 1
+  - \frac{\sum_i (y_i - \hat{y}_i)^2}
+         {\sum_i (y_i - \bar{y})^2}
+\end{aligned}
+$$
+
+Here $\lvert \cdot \rvert$ means the size without sign, and $\bar{y}$ is the mean of the true values of the rows being scored (here, $\bar{y} = 2$).
+
+**MSE** (mean squared error): $0.09 / 3 = 0.030$. The units are the units of $y$ squared, which is hard to picture.
+
+**RMSE** (root mean squared error): $\sqrt{0.030} = 0.173$. Back in the units of $y$. A typical miss is about 0.17.
+
+**MAE** (mean absolute error): $0.5 / 3 = 0.167$. Also in the units of $y$. This is the average size of a miss.
+
+MAE is less sensitive to outliers than RMSE, because nothing is squared. An error of 3 adds 3 to the MAE sum but 9 to the sum of squares. If the third prediction were off by 3 instead of 0.2, MAE would go from 0.167 to 1.1, while RMSE would jump from 0.173 to 1.737.
+
+**R-squared**: in the formula, the top of the fraction is the residual sum of squares, $SS_{\text{res}} = 0.09$. The bottom is the total sum of squares, $SS_{\text{tot}}$, which measures how far the true values are from their own mean:
+
+$$
+\begin{aligned}
+SS_{\text{tot}} &= (1-2)^2 + (2-2)^2 \\
+&\quad + (3-2)^2 \\
+&= 1 + 0 + 1 = 2
+\end{aligned}
+$$
+
+So $R^2 = 1 - 0.09 / 2 = 0.955$.
+
+$R^2$ compares the model with the simplest possible prediction: guessing $\bar{y}$ for every row. The model's squared misses are 0.09, while the mean guess's squared misses are 2. The model removes 95.5 percent of them.
+
+A few landmarks:
+
+- $R^2 = 1$: perfect predictions.
+- $R^2 = 0$: no better than guessing the mean.
+- $R^2 < 0$: worse than the mean. This cannot happen on the training rows of a least-squares line that includes a bias and has been trained to its lowest loss. It can happen on test rows, or before training has finished.
+- $R^2$ is not defined when all true values are equal, because $SS_{\text{tot}} = 0$.
+
+Equivalently, $R^2 = 1 - \text{MSE} / \text{Var}(y)$ where the variance is computed on the same rows, dividing by $N$.
+
+As a rule of thumb, $0.7 < R^2 < 0.9$ suggests a good fit. That depends on how noisy the target is, so treat it as a starting point only.
+
+### The car program
+
+The [car neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/) gives a test MSE of 22.15 MPG squared. Taking the root: test RMSE $= \sqrt{22.15} \approx 4.7$ miles per gallon. That is the size of a typical miss.
+
+The training loss (a plain mean of squares, with no half) settles at [0.388](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/), on MPG [scaled](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/) to mean 0, variance 1. So the training $R^2 = 1 - 0.388 = 0.61$, below the rule of thumb. No straight line through horsepower alone does better on those rows. The cars lie on a curve.
+
+## Is this prediction sensible?
+
+Here is a made-up example; its numbers, and those of the next two sections, are invented. Suppose a model predicts monthly rent in rupees: $\hat{y} = 5000 + 12\,x_1 + 1500\,x_2$, where $x_1$ is area in square feet and $x_2$ is the number of bedrooms. It was trained on flats of 400 to 1,500 square feet with 1 to 3 bedrooms.
+
+A flat of 800 square feet with 2 bedrooms:
+
+$$
+\begin{aligned}
+\hat{y} &= 5000 + 12 \times 800 \\
+&\quad + 1500 \times 2 \\
+&= 5000 + 9600 + 3000 \\
+&= 17{,}600
+\end{aligned}
+$$
+
+Three checks before trusting this number:
+
+1. **Are the inputs inside the range of the training rows?** Yes. If someone asked about a 6,000 square foot house, the straight line has never been tested there. That is **extrapolation**.
+2. **Is the result near known values of similar rows?** Rents in the test set run from 10,000 to 30,000 with a mean of 18,000. Our prediction of 17,600 fits.
+3. **Do the signs and sizes of the weights make sense?** Both are positive: a bigger flat costs more, and an extra bedroom costs more. Specifically, 12 rupees more per extra square foot with bedrooms held fixed, and 1,500 more per bedroom with area held fixed.
+
+The bias of 5,000 is the prediction when area and bedrooms are both zero. No such flat exists, so it is not a real rent. It only places the plane.
+
+A caution: when two inputs tend to rise together, a single weight can have an unexpected sign and predictions can still be good. So an odd sign is worth investigating, not automatically wrong.
+
+Sensible is not the same as accurate. One prediction tells you nothing about the typical miss. That needs a score on the test rows.
+
+## Is this RMSE acceptable?
+
+The same rent model has a test MSE of 2,250,000 rupees squared. That looks huge. Take the root first: RMSE $= \sqrt{2{,}250{,}000} = 1500$ rupees.
+
+An RMSE is large or small only beside the size of the target. Divide by typical values:
+
+| Rent | RMSE as a share |
+| --- | --- |
+| 10,000 (lowest) | 15% |
+| 18,000 (mean) | 8.3% |
+| 30,000 (highest) | 5% |
+
+Compare with the mean guess: the standard deviation of the test rents is 5,000, so always guessing the mean would give an RMSE of 5,000. The model's $R^2 = 1 - 1500^2 / 5000^2 = 0.91$.
+
+Compare with the use: for a rough estimate when someone is looking for a flat, being 1,500 off is fine. For setting a legal rent to the nearest 100, it is not.
+
+The answer: acceptable for a rough estimate. It is weakest for the cheapest flats, where 1,500 is 15 percent of the rent.
+
+The order to follow: take the root, compare with the target's size, compare with the mean guess, then ask whether the use can tolerate it. Then give a yes or no with the reason.
+
+Keep in mind that the same RMSE of 1,500 for a target that sits around 2,000 would be useless. And RMSE is not a limit: some individual misses will be larger.
+
+## Which of two models to use?
+
+Now take two new models for the same rents, scored on the same test rows. The prediction will go on a website where anyone can ask for an estimate and a reason for it.
+
+| | Model A | Model B |
+| --- | --- | --- |
+| Features | 3 | 20 |
+| Test RMSE | 1,800 | 1,500 |
+| Can be explained | yes | hardly |
+
+Before reading on: which model goes on the website?
+
+**Step 1, size of the gain.** Model B misses by 300 rupees less, a $300 / 1800 = 17$ percent improvement. Beside the mean rent of 18,000, the difference is 10 percent off against 8.3 percent. Real, but a visitor would hardly notice.
+
+**Step 2, what the gain costs.** Model B asks the visitor for 20 values instead of 3. Those 20 values must be collected and kept correct. When an estimate looks wrong or unfair, there is no simple reason to point to. Some fields have rules that require an explanation.
+
+**Step 3, choose.** Model A. It can say something like "12 rupees per square foot, 1,500 per bedroom," so users can check it and trust it.
+
+**Step 4, name the drawback.** The typical miss is 300 rupees larger. That can be shown as a range beside the estimate.
+
+When would B win? When predictions are used inside a company, nobody needs the reason, and many large sums are involved, so 300 on each one adds up. Or when the gain is much larger than 17 percent.
+
+One warning: both scores must come from the same test rows, never from training rows. Adding features to a least-squares model trained to its lowest loss always fits the training rows at least as well, so a training comparison is meaningless.
+
+Lower RMSE alone does not decide.
+
+Choosing between classifiers, where one kind of mistake costs more than the other, is a [later topic](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/).
 
 ## Choosing the learning rate
 
-No formula gives the right learning rate $\eta$ for a new problem: try several a power of ten apart, plot the loss against the epochs for each, lower the rate if the loss rises and raise it if the loss falls too slowly, as [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/) explains with its curves figure.
+No formula gives the best learning rate for a new problem in advance. Try several, spaced ten times apart: 0.001, 0.01, 0.1, 1.0. [Plot the loss against epochs](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/). If the loss rises, go lower. If it falls too slowly, go higher.
 
-On the notebook's neuron a rate of 1.0 is too large: the weight jumps from one side of the bowl to the other and never settles, and any larger rate makes the loss grow until it turns NaN (not a number, what a computer gives after an overflow).
+To see the effect on a single step, take $w = (3, 10)$ and a gradient $\nabla J = (4, 20)$. The [update rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) is $w \leftarrow w - \eta \nabla J$.
 
-> **Why.** Each epoch multiplies the gap to the best weight by $1 - 2\eta$ ([The perceptron rule against gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/) works it out), which is $-1$ at a rate of 1.0 because the notebook's loss has no $\frac{1}{2}$; with the half of [Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) to [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/) the factor would be $1 - \eta$.
+| $\eta$ | Change | New $w$ |
+| --- | --- | --- |
+| 0.01 | $-0.04$, $-0.2$ | $2.96$, $9.8$ |
+| 1.0 | $-4$, $-20$ | $-1$, $-10$ |
+
+Same direction, 100 times as far. The change $(-4, -20)$ and the new weight $(-1, -10)$ are different things: the change is a step, the new weight is where you land.
+
+The large step may land past the bottom of the bowl, on the other side, at a point where the loss is higher than it was before. Then the next gradient is larger still, and training diverges. The small step is safe on most bowls but may need very many epochs. One update alone does not tell you which rate is right: watch the loss curve.
+
+In [the car neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/) (whose loss has no half): at rate 1.0 the weight jumps from side to side and never settles. Above 1.0 the loss grows, and if the run is long enough, it turns NaN (not a number, what a computer gives after an overflow).
+
+Looking deeper: each epoch multiplies the distance to the best weight by the [factor $1 - 2\eta$](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/). At rate 1.0 that factor is $-1$, so the weight bounces to the same distance on the other side every step. With the half in the loss function, the factor is $1 - \eta$ instead. These hold for inputs standardized to mean 0, variance 1.
 
 ## When to stop
 
-Training stops at the first of four rules that is met:
+Stop at the first rule that is met:
 
-1. The gradient is tiny: $\lVert \nabla J \rVert < \epsilon$, where $\lVert \cdot \rVert$ is the length of the vector and $\epsilon$ (epsilon) a small number such as $10^{-4}$.
-2. The loss has stopped changing: $|J^{(t)} - J^{(t-1)}| < \epsilon$, where $t$ counts the iterations.
-3. A set number of iterations is reached, such as 1,000 or 10,000.
-4. The loss on a validation set starts to rise.
+1. **Gradient tiny:** $\lVert \nabla J \rVert < \epsilon$, where $\lVert \cdot \rVert$ is the length of the vector and $\epsilon$ (epsilon) is a small number such as $10^{-4}$.
+2. **Loss has stopped changing:** $\lvert J^{(t)} - J^{(t-1)} \rvert < \epsilon$, where $t$ counts the updates.
+3. **A set number of iterations**, such as 1,000 or 10,000.
+4. **Loss on a validation set starts to rise.**
+
+A caution about rule 2: with a very small learning rate the loss changes little per step even far from the bottom, so training can stop too soon. Always look at the curve as well.
 
 ```figure
 stop
-The notebook's training loss at rate 0.05, with its loss the plain mean squared error (no half). The rings are the values it printed every 20 epochs. With epsilon at 0.0001, the loss-change rule stops at epoch 36 and the gradient rule at epoch 93; the run went on to 200.
+Training loss of the car program at rate 0.05, with stopping points for the loss-change and gradient rules. The rings are the values printed every 20 epochs.
 ```
 
-The notebook ran a fixed 200 epochs, rule 3, and most of them changed nothing: the loss looks flat at 0.388, the floor [The perceptron rule against gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/) explains, from about epoch 40, and stops changing at six decimals from epoch 80.
+The car program used rule 3, running for 200 epochs. Most of them changed nothing: the loss looks flat at 0.388 from about epoch 40, and shows no change at six decimal places from epoch 80. With $\epsilon = 0.0001$, rule 2 would stop training at epoch 36, and rule 1 at epoch 93.
 
-Stopping once the training loss stops changing is rule 2. **Early stopping** is rule 4, and it has a different purpose: it ends training when the validation loss turns upward, the first sign that the model has begun to fit noise in the training rows ([Bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/)). A straight line with two parameters has almost no room to overfit, so on this data the validation loss would level off too.
+**Early stopping** is rule 4. It has a different purpose from the others: it ends training when the validation loss turns upward, the first sign that the model is [fitting noise in the training rows](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/). Rule 2 asks: has training finished? Rule 4 asks: is the model getting worse on new data?
+
+A line with only two parameters has almost no room to overfit. On the car data, the validation loss would be expected to level off too.
 
 ## Starting weights
 
-For linear regression, starting every weight and the bias at zero, $w^{(0)} = 0$, works well. The loss is a bowl with one bottom ([The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/)), so every start leads to the same answer. The notebook starts $w$ at a small random number and $b$ at zero, which comes to the same thing.
+For linear regression, setting every weight and the bias to 0 works. The loss has [one bowl](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/), so any start leads to the lowest loss, as long as the learning rate is small enough.
 
-Large starting values are best avoided, though for a single linear neuron they cannot by themselves make training diverge: each step multiplies the gap to the best weight by the same factor whatever its size, so a far start only costs extra epochs. In networks with hidden layers the start matters much more, and zeros fail there: every hidden node would compute the same value, get the same gradient and stay identical to the others, so the layer would act as one node. Week 6 covers how such networks are started.
+The car program starts $w$ at a small random value and $b$ at 0. It comes to the same thing.
 
-## Feature engineering
+Large starting values are best avoided. For one linear neuron they do not by themselves make training diverge: each step shrinks or grows the distance to the best weights by the same factors regardless of the starting point. But a far start costs extra epochs, and extremely large numbers can still overflow.
 
-Feature engineering builds new features from the given ones with knowledge of the problem, and drops features that are irrelevant or repeat others ([Feature engineering: binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/)). A derived feature must come from the inputs, never from the target. To predict a house's price, its own price per square foot cannot be a feature, since computing it needs the price being predicted. The average price per square foot of other houses sold in the same locality can be.
+In networks with hidden layers, zeros fail: every hidden neuron in a layer computes the same value, gets the same gradient, and stays identical, so the whole layer acts as one neuron. That is covered in [a later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/).
+
+## Feature engineering and feature selection
+
+**[Feature engineering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/)** means building new features from the given ones, using knowledge of the problem.
+
+**Feature selection** means dropping features that are irrelevant or that repeat what another feature already carries (redundant).
+
+A derived feature comes from the inputs, never from the target. For a house price model, its own price per square foot needs the price being predicted, so it is not allowed. The average price per square foot of other houses already sold in the same locality is allowed: it comes from other rows, not from the answer.
 
 ## Feature scaling
 
+Consider a model with one input, the area of a flat, trained once on raw area in square feet (400 to 2,000) and once on [standardized](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) area. Which version needs fewer epochs, and why?
+
+The standardized version. Here is the reason.
+
+Take areas 400, 800, 1200, 1600, 2000, and use the cost with the half. The steepness of the [loss bowl](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/) along a weight equals the mean of its input squared. With raw values, the steepness along $w$ is the mean of $x^2$, which is 1,760,000. Along $b$ (whose input is always 1), it is 1. The safe learning rate is below about $2 / 1{,}760{,}000 \approx 0.0000011$. At that rate the bias hardly moves: training takes a very large number of epochs.
+
+With standardized values, the steepness is 1 along both directions. Any rate above 0 and below 2 settles. At rate 1 the model reaches the bottom in one step.
+
+The picture from above: raw features produce a long, thin valley, and the path zigzags across the narrow direction while creeping along the long one. Standardized features that are uncorrelated (they do not rise or fall together) produce a round bowl, and the path runs straight to the bottom.
+
 ```figure
 contours
-The loss over two weights, seen from above as rings of equal loss. With features on different scales the rings are long and thin, and the walk zigzags across the valley; with scaled features they are circles, and the walk heads straight in.
+Contour maps of the loss seen from above: long thin rings with 15 zigzag steps on raw features, round rings with 5 straight steps on scaled features. The rings are exactly round only because these two features are uncorrelated.
 ```
 
-When one feature runs into the hundreds and another stays below 1, the loss bowl is steep along one weight and shallow along the other. The learning rate must be small enough for the steep direction, and that small rate makes the steps along the shallow direction tiny. Scaled features give a round bowl, where one rate suits every direction. [The gradient, worked out, and the full algorithm](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/) counts the steps on a real example: 195 against 33.
+The learning rate must be small enough for the steepest direction, and is then tiny for the shallowest one. A round bowl lets one rate suit every direction. The rings are exactly round only when the features are standardized and uncorrelated. Features that rise together leave the rings stretched, more so the closer they move together, but usually still far rounder than raw.
 
-Two scalings are in common use ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)). **Min-max scaling** maps a feature's smallest value to 0 and its largest to 1:
+Scaling does not change the best predictions of a linear model that has a bias and no [regularization](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/). It only changes how fast descent gets there. In a [real example](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/), raw features needed 195 steps where scaled features needed 33.
+
+### Min-max scaling
+
+[Min-max scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) maps the smallest value to 0 and the largest to 1:
 
 $$
-x'_j = \frac{x_j - \min(x_j)}{\max(x_j) - \min(x_j)}
+x'_j = \frac{x_j - \min(x_j)}
+            {\max(x_j) - \min(x_j)}
 $$
 
-Here $x_j$ is a value of feature $j$, and $\min(x_j)$ and $\max(x_j)$ are the smallest and largest values of that feature in the training rows. For the values 2, 200, 500, 10 and 50, the minimum is 2 and the maximum 500, so 200 becomes (200 - 2) / (500 - 2) = 198 / 498 = 0.398.
+Here $x_j$ is a value of feature $j$ (there are $d$ features in total), and the min and max are computed over the training rows.
+
+Worked example with values 2, 200, 500, 10, 50. The min is 2, the max is 500. Scaling the value 200:
+
+$$
+\frac{200 - 2}{500 - 2} = \frac{198}{498} = 0.398
+$$
 
 ```figure
 minmax
-Min-max scaling moves no point relative to the others. It renumbers the line so that the smallest value lands on 0 and the largest on 1.
+Points keep their relative places, the number line is renumbered from 0 to 1.
 ```
 
-**Standardization**, also called the z-score, gives the feature mean 0 and standard deviation 1:
+### Standardization
+
+Standardization, also called the z-score, sets the mean to 0 and the standard deviation to 1:
 
 $$
 x'_j = \frac{x_j - \mu_j}{\sigma_j}
 $$
 
-where $\mu_j$ is the mean of feature $j$ and $\sigma_j$ its standard deviation, here found by dividing by $N$, the number of values, as `StandardScaler` does; for the five values, $\mu = 152.4$ and $\sigma = 187.87$.
+Here $\mu_j$ is the mean and $\sigma_j$ the standard deviation of feature $j$ over the training rows, dividing by $N$ as `StandardScaler` does. For the five values above: $\mu = 152.4$, $\sigma = 187.87$.
 
 | $x_j$ | min-max | z-score |
 | --- | --- | --- |
@@ -128,7 +302,11 @@ where $\mu_j$ is the mean of feature $j$ and $\sigma_j$ its standard deviation, 
 | 10 | 0.016 | $-0.758$ |
 | 50 | 0.096 | $-0.545$ |
 
-Both are ready-made in scikit-learn, as `MinMaxScaler` and `StandardScaler`; the notebook uses `StandardScaler`, which standardizes. The formula is still worth knowing, because it says what the scaler stores and why the test rows are handled as they are:
+Both methods fail for a feature with one constant value: the denominator is 0.
+
+### In practice
+
+Do you compute these by hand or use a library? In practice, use the ready-made scalers in scikit-learn: `MinMaxScaler` or `StandardScaler`. The [car program](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/) uses `StandardScaler`. The formula is still worth knowing: it tells you what the scaler stores, and why test rows must be treated the way they are.
 
 ```python
 from sklearn.preprocessing import MinMaxScaler
@@ -138,62 +316,169 @@ X_train_s = scaler.fit_transform(X_train)  # learns min and max, then scales
 X_test_s = scaler.transform(X_test)        # reuses the training min and max
 ```
 
-A test value outside the training range lands below 0 or above 1, which is expected. Fitting the scaler on the test rows as well would let test data shape the model ([The perceptron rule against gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/)); that mistake is called data leakage ([Data leakage](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/#data-leakage)).
+A test value outside the training range will land below 0 or above 1. That is expected.
 
-## The debugging checklist
-
-When training misbehaves, the shape of the loss curve usually points at the cause.
-
-| What you see | Likely cause | What to do |
-| --- | --- | --- |
-| Loss becomes NaN or infinite | Learning rate too large; unscaled features overflow | Lower $\eta$; scale the features |
-| Loss goes up and down | Learning rate too large | Lower $\eta$, or use a schedule |
-| Loss falls very slowly, or not at all | Learning rate too small; a bug in the gradient | Raise $\eta$; check the gradient |
-| Loss rises every epoch, even at a tiny rate | Wrong sign in the update | Step against the gradient |
-| Training loss low, test error high | Overfitting | Regularization, more data, or a simpler model |
-
-The "Loss goes up and down" row needs one caveat. On one linear neuron trained on all rows at once, a rate that is too large makes the weight jump from side to side, but the loss falls, stays put or grows; it does not rise and fall in turn (the factor $1 - 2\eta$ in [The perceptron rule against gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/) shows why). A loss that rises and falls in turn is seen with mini-batches, which week 4 introduces, and in networks with hidden layers.
-
-A loss that falls and then stays flat at its lowest value is not on the list: the model has converged, as in the notebook, and the only change worth making is to stop sooner.
-
-The sign row ties back to [Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/). With $e = y - \hat y$ the rule is $w \leftarrow w + \eta e x$; with the gradient it is $w \leftarrow w - \eta \, \partial L / \partial w$. A plus with the gradient, or a minus with $e$, walks uphill. To tell this from a rate that is too large, lower the rate a hundredfold: if the loss still climbs, check the sign. A wrong gradient is caught by the nudge check of that post: change one weight by 0.01 and see whether the loss moves by about the gradient times 0.01. Overfitting is covered in [Using the trained model, and learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/#underfitting-and-overfitting).
+Fitting the scaler on the test rows too means the [test data shapes the model](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/). That is called data leakage, covered in a [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/#data-leakage).
 
 ## The whole method on one page
 
+The full picture is a loop of four steps. Scale the features and start the weights at 0. Compute the prediction $\hat{y} = w^T x$ using a [single neuron with identity activation](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/), where the bias sits in $w_0$ on a constant 1. Compute the objective $J$, [one bowl](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/). Take a step downhill: $w \leftarrow w - \eta \nabla J$. Repeat until a stopping rule is met. Then score once on the test rows.
+
 ```figure
 loop
-The four parts of the method, run in a loop until a stopping rule is met. The test rows are scored once, after the loop ends.
+The four-part training loop: data and start, model, objective, learning.
 ```
 
-The data comes in as a design matrix with scaled features, and the weights start at zero. The model is one neuron with the identity activation, $\hat y = w^T x$ with the bias as $w_0$ ([All examples at once](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/)). The objective is the squared error loss $J$, a bowl with one bottom. Learning repeats $w \leftarrow w - \eta \nabla J$ until a stopping rule is met, and the model is then scored once on the test rows. Deep networks keep this loop: the model grows into many layers, and the gradient comes from backpropagation ([Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)).
+### One full pass with numbers
+
+Cost with the half, $\eta = 0.05$, starting weights $w = (1, 2)$ (bias first). Two rows: $X$ has rows $(1, 2)$ and $(1, 4)$, with targets 8 and 15.
+
+**Forward.** Predictions: $1 + 2 \times 2 = 5$ and $1 + 2 \times 4 = 9$.
+
+**Compute.** Errors $\hat{y} - y$: $5 - 8 = -3$ and $9 - 15 = -6$. Squares: 9 and 36. Cost:
+
+$$
+J = \frac{9 + 36}{2 \times 2} = 11.25
+$$
+
+**Gradient.** The gradient of $J$ with respect to $w$ is $\frac{1}{N} X^T (\hat{y} - y)$. With $N = 2$:
+
+$$
+\begin{aligned}
+\nabla J &= \frac{1}{2}
+  \begin{bmatrix}
+    -3 - 6 \\
+    2(-3) + 4(-6)
+  \end{bmatrix} \\
+&= \begin{bmatrix}
+    -4.5 \\ -15
+  \end{bmatrix}
+\end{aligned}
+$$
+
+The $\frac{1}{2}$ here is $\frac{1}{N}$ with $N = 2$.
+
+**Update.** $w_0 = 1 + 0.05 \times 4.5 = 1.225$ and $w_1 = 2 + 0.05 \times 15 = 2.75$.
+
+(The signs look like a plus because the gradient is negative: subtracting a negative number adds.)
+
+**Check.** New predictions: $1.225 + 2.75 \times 2 = 6.725$ and $1.225 + 2.75 \times 4 = 12.225$. New cost $J = 2.332$, down from 11.25. Good.
+
+RMSE $= \sqrt{2J}$: 4.74 before the step, 2.16 after.
+
+One thing to watch: if you use the plain MSE as the cost instead of the half-MSE, the gradient is twice as large, here $(-9, -30)$. Always say which cost you are using.
+
+In deep networks, the loop is the same. The model grows into [many layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/), and the gradient comes from [backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/).
+
+## The debugging checklist
+
+When training goes wrong, the symptom usually points to one of a few causes.
+
+| What you see | Likely cause | What to do |
+| --- | --- | --- |
+| NaN or infinite loss | rate too large, or unscaled features overflow | lower $\eta$, scale |
+| Loss goes up and down | rate too large | lower $\eta$, or a schedule |
+| Loss falls very slowly, or not at all | rate too small, or gradient bug | raise $\eta$, check gradient |
+| Loss rises at a tiny rate | wrong sign in the update | step against the gradient |
+| Low training loss, high test error | overfitting | [regularize](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/), get more data, or use a simpler model |
+
+Links for later coverage: overfitting a network is in [week 5](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/#underfitting-and-overfitting), learning rate schedules in [week 6](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/).
+
+A caveat on "loss goes up and down": for one linear neuron, all rows at once, with its input standardized, the loss falls, stays, or grows. It never alternates, because of the [$1 - 2\eta$ factor](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/). Alternating loss appears with [mini-batches](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) and with networks that have hidden layers.
+
+If the loss falls and then goes flat at its lowest value, that is not a fault. The model has converged, as the car program does. The only change to make: stop sooner.
+
+### Telling a wrong sign from a rate that is too large
+
+Lower the rate by a factor of 100. If the loss still climbs, check the sign of the update.
+
+The sign depends on how the error is written. With $e = y - \hat{y}$, the [update rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) is $w \leftarrow w + \eta\,e\,x$. With the gradient of the loss, it is $w \leftarrow w - \eta \, \partial L / \partial w$. Using plus with the gradient, or minus with $e$, sends the weights uphill.
+
+If you suspect the gradient itself is wrong, use the [nudge check](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/): change one weight by 0.01 and verify that the loss moves by approximately gradient times 0.01.
+
+### Common code mistakes
+
+The correct loop, from the [matrix form post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/):
+
+```python
+y_hat = X @ w
+J = np.mean((y_hat - y) ** 2) / 2
+grad = X.T @ (y_hat - y) / len(y)
+w = w - eta * grad
+```
+
+Using the three rows from that post ($X$ is 3 by 2, $\eta = 0.1$, start at 0), the correct first cost is 7.5, then 1.51, and so on. Here are four common slips.
+
+**Square missing:** `np.mean(y_hat - y) / 2` gives a cost of $-1.833$ on the first step. A squared error is never negative. Positive and negative misses also cancel. The weights still train correctly, because `grad` does not use `J`; only the printed cost is wrong.
+
+**Transpose missing:** `X @ (y_hat - y)` instead of `X.T @ (y_hat - y)`. The sizes do not fit (3 by 2 times a vector of 3), and NumPy stops with an error. When the matrix happens to have as many rows as columns, it runs and is silently wrong.
+
+**Plus in the update:** `w + eta * grad` instead of minus. The cost rises every epoch.
+
+**Division missing:** leaving out `/ len(y)` makes the gradient $N$ times as large. It points in the same direction, but the effect is the same as a learning rate $N$ times as large, which may diverge.
+
+Before debugging, check which way the error is written. The code above uses $\hat{y} - y$, so the update has a minus. If you write $y - \hat{y}$ in `grad` and put no minus sign in front of it, a plus in the update is correct.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $y_i$, $\hat{y}_i$ | "y i", "y hat i": true value and prediction of row $i$ |
+| $\bar{y}$ | "y bar": mean of the true values |
+| $N$, $d$ | "capital N", "d": number of rows, number of inputs |
+| $R^2$ | "R squared": share of the mean guess's squared error removed |
+| $SS_{\text{res}}$, $SS_{\text{tot}}$ | "S S residual", "S S total": squared misses of the model, of the mean |
+| $J$, $\nabla J$ | "J", "grad J": the cost, its slopes for all weights |
+| $\eta$ | "eta": the learning rate |
+| $\epsilon$ | "epsilon": a small number, the stopping limit |
+| $\lVert \nabla J \rVert$ | "norm of grad J": its length |
+| $J^{(t)}$ | "J at step t": the cost after $t$ updates |
+| $x'_j$ | "x j prime": scaled value of feature $j$ |
+| $\mu_j$, $\sigma_j$ | "mu j", "sigma j": mean and standard deviation of feature $j$ |
 
 ## What to remember
 
-- A single neuron with the identity activation is linear regression. Its squared error loss is a bowl with one bottom, and gradient descent walks down it with $w \leftarrow w - \eta \nabla J$.
-- The test error, the same formula on rows the model never saw, is the score that counts.
-- MSE is in squared units; RMSE and MAE are in the units of $y$, and MAE is least affected by outliers. $R^2$ compares the model with predicting the mean: 1 is perfect, 0 is no better.
-- Choose $\eta$ by plotting the loss for a few rates: lower it if the loss rises or turns NaN, raise it if the loss crawls.
-- Stop on a small gradient, a small change in loss or an iteration limit. Early stopping watches the validation loss.
-- Zero starting weights work for linear regression, not for hidden layers.
-- Scaled features make the bowl round and training faster. Fit the scaler on the training rows only.
+- One neuron with identity activation is linear regression. Squared error gives one bowl, walked down by $w \leftarrow w - \eta \nabla J$.
+- Test error, on rows never seen, is the one that counts.
+- MSE has squared units. RMSE and MAE are in units of $y$, and MAE is less affected by outliers. $R^2$: 1 is perfect, 0 is no better than the mean.
+- Judge RMSE beside the size of the target, the mean guess, and the use.
+- Two models: measure the size of the gain against what it costs, then name the drawback.
+- Learning rate: plot the loss for a few rates. Rises or NaN: lower it. Crawls: raise it.
+- Stop on a small gradient, a small change, or a fixed limit. Early stopping watches the validation loss.
+- Zero start is fine for linear regression but not for hidden layers.
+- Scaled features make a rounder bowl and faster training. Fit the scaler on training rows only.
 
 ## Test yourself
 
-1. For $y = (2, 4, 6)$ and $\hat y = (3, 4, 4)$, work out the MSE, RMSE, MAE and $R^2$.
-2. Min-max scale the training values 4, 8, 20 and 12. A test row then has the value 24. Say what it becomes, and whether that is a problem.
-3. Match each loss curve to its likely cause: (a) the loss rises every epoch, even with $\eta = 0.0001$; (b) the loss turns NaN after a few epochs, with $\eta = 1$ and features in the thousands; (c) the training loss is 0.02 and the test error five times larger; (d) the loss falls for 30 epochs and is flat for the next 170.
-4. From [Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/): the training loss has a $\frac{1}{2}$ in front, and MSE as a score does not. Explain what the half is for, and why a score leaves it out.
-5. Each epoch multiplies the gap $w - r$ by $1 - 2\eta$ ([The perceptron rule against gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/) works it out). Give the rates for which training diverges, and the number of epochs at $\eta = 0.05$ to cut the gap to 1 percent of its start.
-6. Draw the four-part loop from memory: the boxes, what each holds, and the label on each arrow. Mark where the test rows are used.
+1. $y = (2, 4, 6)$, $\hat{y} = (3, 4, 4)$. What are MSE, RMSE, MAE, and $R^2$?
+
+2. A model predicts exam scores out of 100. Test MSE is 144, scores mostly range from 40 to 90, and the standard deviation is 15. Is this acceptable?
+
+3. Min-max scale the training values 4, 8, 20, 12. A test row has the value 24. What does it become, and is that a problem?
+
+4. Match each symptom to its most likely cause: (a) Loss rises every epoch even at $\eta = 0.0001$, features scaled. (b) NaN after a few epochs, $\eta = 1$, features in the thousands. (c) Training loss 0.02, test error five times larger. (d) Falls for 30 epochs, flat for the next 170. (e) The printed cost is negative.
+
+5. The training loss has a $\frac{1}{2}$, but MSE as a score does not. What is the half for, and why does a score leave it out?
+
+6. In the car neuron, each epoch multiplies the gap to the best weight by [$1 - 2\eta$](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/). Which learning rates cause divergence? How many epochs at $\eta = 0.05$ to cut the gap to 1 percent?
+
+7. From memory, draw the four-part training loop: the boxes, what each holds, and the label on each arrow. Where are the test rows used?
 
 > **Answers.**
 >
-> 1. The errors are $-1, 0, 2$, with squares $1, 0, 4$ adding to 5. MSE $= 5/3 = 1.667$, RMSE $= \sqrt{1.667} = 1.291$, MAE $= (1 + 0 + 2)/3 = 1.0$. The mean of $y$ is 4, so $SS_{tot} = 4 + 0 + 4 = 8$ and $R^2 = 1 - 5/8 = 0.375$.
-> 2. With minimum 4 and maximum 20 the values become 0, 0.25, 1 and 0.5. The test value becomes $(24 - 4)/16 = 1.25$. That is expected, not an error: the scaler keeps the training minimum and maximum, so values outside the training range fall outside 0 to 1.
-> 3. (a) A wrong sign in the update: a rate that is too large would stop climbing at so small a rate. (b) A rate that is too large, made worse by unscaled features. (c) Overfitting. (d) Converged; nothing is wrong, and training could have stopped near epoch 30.
-> 4. The half cancels the 2 that comes down when the square is differentiated, so the gradient is $-e_i x_i$ with no extra factor, and it does not move the lowest point. A score is read by a person, so it keeps its plain form, the mean of the squared errors.
-> 5. Training diverges when $|1 - 2\eta| > 1$, that is for $\eta > 1$; at exactly 1 the gap neither shrinks nor grows. At $\eta = 0.05$ the factor is 0.9, and $0.9^n = 0.01$ gives $n \approx 44$ epochs, close to epoch 40, where the curve starts to look flat.
-> 6. Data and start (scaled features, $w = 0$), "forward" to the model ($\hat y = w^T x$), "compute" to the objective (the squared error loss $J$), "gradient" to learning (a step downhill, $w \leftarrow w - \eta \nabla J$), and "iterate" back to the start. The test rows are used once, after a stopping rule ends the loop.
+> 1. Errors: $-1, 0, 2$. Squares: 1, 0, 4, sum 5. MSE $= 5/3 = 1.667$. RMSE $= 1.291$. Absolute errors: 1, 0, 2, sum 3. MAE $= 3/3 = 1.0$. Mean of $y$ is 4, so $SS_{\text{tot}} = 4 + 0 + 4 = 8$. $R^2 = 1 - 5/8 = 0.375$.
+>
+> 2. RMSE is 12 marks. That is 12 out of a typical score around 60, about 20 percent. The mean guess would have an RMSE of 15, so $R^2 = 1 - 144/225 = 0.36$: only slightly better than guessing the mean. Not good enough to grade anyone, at most a rough early warning.
+>
+> 3. Min 4, max 20, range 16. Scaled training values: 0, 0.25, 1, 0.5. Test value: $(24 - 4)/16 = 1.25$. That is above 1 because 24 is outside the training range. Expected: the training min and max are kept, and values outside the range fall outside 0 to 1.
+>
+> 4. (a) Wrong sign in the update: a rate too large would stop climbing at so small a rate. (b) Rate too large, made worse by unscaled features. (c) Overfitting. (d) Converged; could have stopped near epoch 30. (e) The square is missing in the printed cost.
+>
+> 5. The half [cancels the 2 from the derivative of the square](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/), so the gradient term for one row is $-e_i x_i$ with no extra factor. It does not move the lowest point. A score is read by a person, so the plain mean of the squared errors is clearer.
+>
+> 6. Diverges when $\lvert 1 - 2\eta \rvert > 1$, which for positive rates means $\eta > 1$. At exactly 1 the gap keeps its size. At $\eta = 0.05$ the factor is 0.9. Solve $0.9^n = 0.01$: $n \approx 44$ epochs, close to epoch 40 where the curve starts to look flat.
+>
+> 7. Data and start (scaled features, $w = 0$), arrow labelled "forward" to model ($\hat{y} = w^T x$), arrow labelled "compute" to objective (loss $J$, half the mean squared error), arrow labelled "gradient" to learning ($w \leftarrow w - \eta \nabla J$), arrow labelled "iterate" back to data and start. Test rows are used once, after a stopping rule ends the loop.
 
 ## Figures
 

@@ -84,7 +84,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] deep-neural-networks/week-03/03-the-matrix-form
 - [x] deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate
 - [x] deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook
-- [ ] deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips
+- [x] deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips
 - [ ] deep-neural-networks/week-03: week page and link check
 - [x] deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients
 - [x] deep-neural-networks/week-04/02-from-regression-to-classification
