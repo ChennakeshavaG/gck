@@ -1,98 +1,151 @@
 ---
-title: "[Draft] Reinforcement learning"
+title: "Reinforcement learning"
 date: 2026-10-31
-description: "In reinforcement learning a system learns by trial and error, from rewards and penalties that follow its own actions, instead of from examples with answers. A person decides what earns a reward, and the system learns to make the total as large as it can."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "How an agent learns from rewards and penalties, with no right answers given."
 ---
 
-Nobody can write down the motor commands for a good walk, but it is easy to check whether a robot moved forward without falling. Reinforcement learning learns from checks like this, by trial and error, as a child learns to walk. After each action the system receives a **reward**, a number that is positive for a good result; a negative reward, for a bad result, is a **penalty**. Over many tries it does more of what earned high rewards, and nobody gives it examples with the right answers. It suits a series of decisions that leads to a goal, as in playing a game, moving a robot or driving a car. [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) introduced it with a rat in a cage.
+A robot that should walk across a room presents a strange problem. Nobody can write down the exact sequence of motor commands that makes a good walk. But checking is easy: did it move forward without falling? **Reinforcement learning** is learning from checks like this, by trial and error. The learner tries something, sees the result, and keeps what works, the way a child learns to walk: tries, falls, tries again. Nobody gives it examples with the right answers. It suits a series of decisions that leads to a goal: playing a game, moving a robot, driving a car.
 
-## The loop
+We first met this idea in [the three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/), with a lab rat in a cage that earns sugar water by running in its wheel when a light turns green. This post fills in the details.
 
-The **agent** is the learner that acts, and the **environment** is everything it acts on and gets a response from.
+## The agent and the environment
+
+Two things are always present. The **agent** is the learner, the one that acts. The **environment** is everything the agent acts on and gets a response from. Both were introduced briefly in [the earlier post on the kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/).
+
+They form a loop, and it repeats:
+
+1. The agent takes an **action**.
+2. The environment changes.
+3. Two things come back: what the agent sees now, and the **reward**, a number that can be positive or negative.
+4. The agent uses the reward to adjust how it chooses its next action. Then back to step 1.
 
 ```figure
 rl-loop
-One turn of the loop, in four steps. The environment sends back two things, and the agent uses the reward to change how it picks its next action. In this post's figures the accent colour marks what to look at, good or bad.
+The loop between agent and environment. In this post the accent colour marks what to look at, whether good or bad.
 ```
 
-Then the loop repeats. The agent is never told which action was right: it learns only from the numbers that follow its own actions. A reward makes the behaviour that earned it more likely, or reinforces it, hence the name. The agent's **goal** is the largest total reward over all its actions. A game's update loop has the same shape (read where everything is, apply a move, draw the result), without step 4.
+The agent is never told which action was right. It only receives the numbers that follow its own actions. The name "reinforcement" comes from this: a reward makes the behaviour that earned it more likely. It reinforces it.
+
+If you have written a game loop, the shape is familiar: read where everything is, apply a move, draw the result. The difference is step 4, where the agent changes its own decision-making in response to the reward.
+
+Two terms from other textbooks are worth knowing early. What the agent sees now is the **state** (or the observation, when it sees only part of the state). The agent's current way of choosing an action from its state is its **policy**. Step 4 of the loop is updating the policy.
 
 ## A car at traffic signals
 
-A self-driving car is the agent, and the road with its traffic signals is the environment. At each signal the car can go or stop, and it should learn to go on green and stop on red. Following a signal earns +20, and breaking one costs -100. Before looking at the figure, work out the total for drive B: five signals, all followed except the third, a red light.
+Consider a self-driving car. The agent is the car. The environment is the road with its traffic signals. At each signal the car can do one of two things: go or stop.
+
+The reward scheme a person has chosen: following a signal (stopping on red, going on green) earns +20. Breaking a signal earns $-100$. A negative reward is a **penalty**, as in [the three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/).
+
+Before looking at the numbers, try to answer this: the car makes drive B, passing five signals. It follows all of them except the third, which is a red light it runs. What is the total reward for drive B?
 
 ```figure
 rl-drives
-Two drives past the same five signals. The penalty at signal 3 drops drive B's total from 40 to -60, and it ends at -20, against 100 for drive A.
+Two drives past five signals. Drive A follows every signal. Drive B runs a red light at signal three.
 ```
 
-The total reward is a plain sum:
+Drive A follows all five signals. Each earns +20, so the running total climbs steadily: 20, 40, 60, 80, 100.
+
+Drive B follows signals 1 and 2 (+20 each, running total 40), then runs the red light at signal 3 ($-100$, dropping the running total from 40 to $-60$), then follows signals 4 and 5 (+20 each). The total:
 
 $$
-\text{total reward} = r_1 + r_2 + \cdots + r_n
+20 + 20 - 100 + 20 + 20 = -20
 $$
 
-Here $r_1$ is the reward after the first action, and so on up to $r_n$ after the last, where $n$ is the number of actions. A penalty lowers the total, and the drive with the larger total, A, is the better one.
+In general, with $n$ actions:
 
-Following a signal earns more than breaking it whatever the size of the penalty, since +20 is more than even -1. The penalty is made large in case the reward also pays for something else, such as arriving quickly: running a red light might then save time and earn points, and -100 makes sure no such gain makes up for it. A person chose both numbers.
+$$
+\text{total reward} =
+  r_1 + r_2 + \cdots + r_n
+$$
 
-A driving system can also learn from recordings of a person driving, as in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/).
+where $r_1$ is the reward after the first action and $r_n$ is the reward after the last. The **goal** of the agent, introduced in [the three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/), is to make this total as large as possible over all its actions. A penalty lowers the total, so drive A (total 100) is better than drive B (total $-20$).
+
+### Why the penalty is so large
+
+As long as signals are all that is scored, following always beats breaking, even if the penalty were only $-1$ instead of $-100$ (because +20 is more than $-1$). The penalty is set to $-100$ for a reason: in a real system, the reward might also pay for something else, such as arriving quickly. Running a red light could save time and earn points for speed. A penalty of $-100$ is chosen larger than any such gain, so running a light never pays.
+
+A person chose both numbers, the +20 and the $-100$. The agent itself has no sense of what matters. It makes exactly the number it receives as large as it can.
+
+### Two ways to learn the same task
+
+The same task, stopping at a red light, can be learned another way: from recordings of a person driving. Camera images paired with what the driver did give the system labelled examples, one right answer per image. That is supervised learning, and [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) has an example of a car that learns this way.
 
 ```figure
 rl-two-ways
-The same moment, a red light, learned two ways. From recordings, the camera image comes with what the driver did, the right answer. By driving, the car gets only a score for the move it made.
+The same red light, learned two ways. From recordings: a labelled example with the right answer. By driving: only a score.
 ```
 
-Each recorded image carries its right answer, so learning from the recordings is supervised learning. The same task can be set up as either kind: the kind depends on what the learner is given.
+From recordings, the learner gets an image of a red light and the fact that the driver stopped. That is a right answer: supervised. By driving, the car runs the red light and gets $-100$. That is a score with no answer: reinforcement.
+
+The kind of learning depends on what the learner is given, not on the task itself.
 
 ## A dog, and rewards with no penalty
 
-A dog learning to fetch is the agent, and the yard, the ball and the trainer who throws it are the environment. Bringing the ball back earns a bone. Not bringing it earns nothing, a reward of zero, which is not a penalty: a penalty is negative. Over many throws the dog learns that fetching gets the most bones. Rewards alone are enough, because the agent learns from the difference between actions, and fetching earns more than not fetching. The car and the robot below have penalties as well.
+A dog learning to fetch is an agent. The yard, the ball, and the trainer who throws it are the environment. When the dog brings the ball back, it gets a bone. When it does not, it gets nothing: a reward of zero. Zero is not a penalty. A penalty is a negative number. Getting nothing is simply zero.
 
-A robot dog learns to walk the same way: a small reward for each movement that keeps it upright and carries it forward, a penalty for each fall. Over many tries it keeps the movements that earn rewards.
+Over many throws, fetching earns the most bones, so that is what the dog learns. Rewards alone are enough, on one condition: the wanted action must earn more than the others. The agent learns from the difference between actions. Fetching earns more than not fetching, so it wins.
+
+Compare this with the car (which has a penalty of $-100$) and with the robot below (which has a penalty of $-50$). The dog has no penalty at all, and learning still works.
+
+A robot dog learning to walk works the same way: a small reward for each movement that keeps it upright and carries it forward, a penalty for each fall. Over many tries, it keeps the movements that earn rewards.
 
 ## A robot between fire and water
 
-A robot in a room has a fire on one side and a bucket of water on the other. Its task is to reach the water, which earns 50 points; the fire costs 50. It knows nothing about either side, so its first choice is a guess. Before looking at the figure, say what a first try into the fire can teach it.
+A room has fire on one side and a bucket of water on the other. The robot's task is to reach the water. Reaching the water earns +50, and walking into the fire costs $-50$. The robot knows nothing about either side, so its first choice is a guess.
+
+Before looking at the figure, consider: what can a first try into the fire teach the robot?
 
 ```figure
 rl-robot
-The robot's first guess takes it into the fire, for -50. On the next try it avoids the fire and reaches the water, for +50, and from then on it goes to the water. Two tries were enough only because there were two places to go.
+Two tries. The robot guesses and walks into the fire, scoring minus 50. On the second try it avoids the fire and reaches the water, scoring plus 50.
 ```
 
-Nobody told the robot that fire is dangerous or that the water is the target. It learned both from the rewards. The three examples have the same parts:
+Try 1: the robot guesses and walks into the fire. It receives $-50$. Try 2: it avoids the fire and reaches the water. It receives +50. From then on it goes to the water.
 
-| Agent | Car | Dog | Robot |
-| --- | --- | --- | --- |
-| Environment | Road, signals | Yard, ball, trainer | Room, fire, water |
-| Actions | Go or stop | Fetch or not | Go to fire or water |
-| Reward | +20 a signal followed | A bone | +50 at the water |
-| Penalty | -100 a signal broken | None: no bone is zero | -50 at the fire |
-| Goal | Most points over a drive | Most bones | Most points |
+Two tries were enough only because there were two places to go, each always giving the same reward. Nobody told the robot that fire is dangerous or that water is the target. It learned both from the rewards alone.
 
-In each example the goal is the total over a series of decisions, and each choice is scored on its own, straight after it is made. A game or a walk is harder: an early move changes what the agent can do later, and the reward may come only at the end, a game won or lost (the delayed feedback of [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/)). The agent then has to work out which of its earlier moves earned that reward, and how it does so comes later in this subject. Reinforcement learning is meant for such problems, decisions made one after another towards a goal over the whole sequence.
+### Three examples side by side
+
+| Part | In each example |
+| --- | --- |
+| Environment | Car: road, signals<br>Dog: yard, ball, trainer<br>Robot: room, fire, water |
+| Actions | Car: go or stop<br>Dog: fetch or not<br>Robot: go to fire or water |
+| Reward | Car: +20 a signal followed<br>Dog: a bone<br>Robot: +50 at the water |
+| Penalty | Car: -100 a signal broken<br>Dog: none (no bone is zero)<br>Robot: -50 at the fire |
+| Goal | Car: most points over a drive<br>Dog: most bones<br>Robot: most points |
+
+In all three, each choice is scored on its own, straight after it is made, and the goal is the total over the whole series. That makes them easy.
+
+Harder problems look different. In a game or a walk, an early move changes what the agent can do later. The reward may come only at the end, when a game is won or lost. This is [delayed feedback](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/): the agent has to work out which earlier moves earned the reward. How it does that comes later in this subject.
+
+Reinforcement learning is meant for such problems: decisions one after another, towards a goal measured over the whole sequence.
 
 ## What a penalty tells the agent
 
-The robot needed only one penalty because it had two places to go. Before looking at the figure, say what one penalty would tell it in a room with twenty.
+One penalty was enough when there were two places to go. What would one penalty tell the robot if the room had twenty places instead of two?
 
 ```figure
 rl-choices
-Each box is a place to go, and a place always gives the same reward. One penalty rules out only the place that was tried: with two, one is left, the water; with twenty, nineteen are still untried.
+With two choices, one penalty rules out one place and leaves exactly one. With twenty choices, one penalty rules out one place and leaves nineteen still untried.
 ```
 
-A reward says how good a result was. It does not say what the right action would have been, which is what supervised feedback gives.
+With two places, one ruled out leaves one, which must be the water. With twenty, one ruled out leaves nineteen still untried. Each place always gives the same reward, so the agent knows one place to avoid, but it still has to explore the other nineteen. A single penalty gets less informative as the number of choices grows.
+
+This is a key difference between reinforcement learning and [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/). A reward says how good a result was. It does not say what the right action would have been. Supervised feedback gives that.
 
 ## Who decides the reward
 
-The reward comes from a person: with the dog, the trainer decides when to hand out a bone. In a program, whoever builds the system writes a **reward function**, code that looks at what happened after each action and returns a number. It runs on what the environment reports, so the number reaches the agent from the environment, as in step 3 of the loop. In a game the reward is often the game's own score.
+A person. With the dog, the trainer decides when to hand out a bone. In a program, whoever builds the system writes a **reward function**: code that looks at what happened after each action and returns a number. In a game, the game's own score often serves.
+
+The reward function runs on what the environment reports, so the number reaches the agent from the environment (step 3 of the loop).
 
 ```figure
 rl-who-writes
-What the person writes. In ordinary code it is the behaviour itself; in reinforcement learning it is only the score, and the agent finds the behaviour by trying moves.
+Ordinary code and reinforcement compared. With ordinary code, a person writes the behaviour. With reinforcement, a person writes only the score, and the agent finds the behaviour.
 ```
 
-For the car at the signals, the reward function could be this:
+Here is the reward function for the traffic-signal car, in full:
 
 ```java
 enum Light { GREEN, RED }
@@ -109,89 +162,125 @@ static int reward(Light light, Move move) {
 }
 ```
 
-When the behaviour is easy to write, as at a traffic signal, writing it by hand is simpler and exact, as [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) says of the pass or fail rule; the car only shows the parts. Reinforcement learning needs a great many tries, and is worth them when the behaviour is hard to write but a result is easy to score, as with a walk or a board game.
+When the behaviour is easy to describe, as at a traffic signal, [writing it by hand is simpler and exact](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/). The car example only shows the parts of reinforcement learning. Reinforcement learning usually needs a great many tries. It is worth them when the behaviour is hard to write but a result is easy to score: a walk, a board game.
 
-The agent makes exactly this number large, whatever the person meant by it. Suppose the car can also choose its route, and is still rewarded only for signals followed. Before looking at the figure, say which route earns the most.
+### Writing the reward is one of the hard parts
+
+The agent makes exactly the number in its reward as large as it can, whatever the person meant by it. If the reward does not match the real goal, the agent will learn something the designer did not intend.
+
+Suppose the car can now also choose its route, still rewarded only for each signal it follows. Which route earns the most?
 
 ```figure
 rl-route
-Rewarded only for signals followed, the car earns +80 on every lap of the block, so its total keeps growing, while the drive to the destination stops at +60. Circling is what it learns.
+A straight road to the destination with three signals, and a loop with four signals that the car can circle forever.
 ```
 
-A real car's reward would also have to score reaching the destination, safety and time taken. Writing a reward that scores what is really wanted is one of the hard parts of reinforcement learning. How an agent turns rewards into better choices, and how rewards are designed in practice, come later in this subject.
+The straight road has 3 signals: $3 \times 20 = 60$ in all, then the car arrives and earns no more. The loop has 4 signals: $4 \times 20 = 80$ every lap, and the car never arrives, so the total keeps growing. The car learns to circle the loop forever, because nothing limits the number of laps, and nothing scores arriving or saving time.
+
+A real car's reward would also score reaching the destination, safety, and time taken. Writing a reward that scores what is really wanted is one of the hard parts of reinforcement learning. Later in this subject: how an agent turns rewards into better choices, and how rewards are designed in practice.
 
 ### People paid to teach AI models
 
-Many jobs described as "teaching" or "training" AI models are work on **large language models**: models trained on very large amounts of text to produce text, such as the ones behind chatbots.
+Many jobs described as "teaching" or "training" AI models involve work on **large language models**: models trained on very large amounts of text to produce text, such as those behind chatbots. Is that work reinforcement learning? Partly. There are two kinds of work.
 
 ```figure
 rl-rlhf
-Two kinds of paid work. Answers people write are right answers, for supervised learning. Rankings train a preference model, which gives the rewards for reinforcement learning.
+Two paths. People write good answers, giving supervised data. People rank answers from the model, training a preference model whose predictions become rewards for reinforcement learning.
 ```
 
-Some people write good answers to sample questions, so each question comes with its right answer. Others rank several answers that the model gave to one question. The rankings train a second model to predict which answers people prefer, and that model gives the rewards: reinforcement learning from human feedback (RLHF). Either way, people decide what counts as a good answer.
+On one side, people write good answers to sample questions. Each question then has its right answer. That is [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/).
+
+On the other side, people rank several answers the model gave to one question. The rankings train a second model, the preference model, to predict which answers people prefer. Its predictions are the rewards. This is **reinforcement learning from human feedback** (RLHF).
+
+Either way, people decide what counts as a good answer.
 
 ## How it differs from supervised and unsupervised learning
 
-The three kinds of learning differ in what the learner is given:
+The difference between the three kinds comes down to what the learner is given and what its goal is.
 
-- [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/): a table of examples with the right answers in a label column. The goal is the right answer for new rows.
-- [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/): a table with no answers. The goal is structure, such as groups of similar rows.
-- Reinforcement learning: no table prepared in advance. The agent makes its own experience by acting, the only feedback is a reward or penalty, and the goal is the largest total reward.
+[Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/): a table of examples with right answers in a label column. The goal is to predict the right answer for new rows. [Regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) when the answer is a number, [classification](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) when it is a category.
 
-All three train on data. A supervised learner fits a model to its labelled rows, and a clustering method fits its clusters to unlabelled rows, which is its training. An agent trains as it acts, improving its choices as the rewards come in. Only supervised learning has supervision: a right answer for each example, supplied with the data.
+[Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/): a table with no answers. The goal is to find structure, such as groups of similar rows ([clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/)).
 
-### Combining models is a different idea
+Reinforcement learning: usually no table prepared in advance. The agent makes its own experience by acting. The only feedback is a reward or penalty. The goal is the largest total reward.
 
-Boosting and bagging combine many models into one, and are called **ensemble methods**.
+All three train on data. In supervised learning, a model is fitted to labelled rows. In clustering, clusters are fitted to unlabelled rows, and that is its training. An agent trains as it acts: its choices improve as rewards come in. Of these three, only supervised learning has supervision, meaning a right answer for each example, supplied with the data.
+
+### Ensemble methods are a different idea
+
+**Ensemble methods** combine many models into one. **Bagging** and **boosting** are two. They are not reinforcement learning: there is no agent, and there are no rewards.
 
 ```figure
 rl-ensemble
-Bagging trains its models side by side, each on its own random sample of the training data, and lets them vote. Boosting trains them one after another, each concentrating on the examples the earlier ones got wrong, and combines them in a weighted vote.
+Bagging trains models side by side, each on a random sample, then takes a vote. Boosting trains models one after another, each concentrating on earlier mistakes, then combines them in a weighted vote.
 ```
 
-A random forest is bagging over decision trees (each tree a learned chain of yes or no questions), in which each tree also uses a random choice of features at each split, the point where it asks a question. Both methods are usually used for supervised learning, and neither involves an agent or rewards. Ensemble methods come later in this subject.
+In bagging, each model is trained on its own random sample of the training data, and their answers are combined in a vote. In boosting, the models are trained one after another, each concentrating on what the earlier ones got wrong, and they are combined in a weighted vote. The votes are for classification. When the answer is a number, bagging takes the average and boosting takes a weighted sum.
+
+A **random forest** is bagging over decision trees. A decision tree is a learned chain of yes-or-no questions. In a random forest, at each split (the point where a tree asks a question), only a random choice of the features is considered.
+
+Both bagging and boosting are usually used for [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/). They come later in this subject.
 
 ## The kinds of learning side by side
 
-The kinds of learning can also be set out by the target (the answer column, or label) and the task that results. In regression the target is a number, and in classification a category. Clustering sorts rows into groups, close together within a group and far apart between groups. Association finds rules such as "people who buy bread tend to buy butter"; its two standard algorithms are Apriori and FP-growth. In [semi-supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/03-semi-supervised-learning/), the subject of the next post, only some rows have labels. **Control** means choosing actions one after another to steer something towards a goal. Choosing which offer to show a customer is one decision, scored at once, so the table lists it as choosing actions; it is still reinforcement learning, because the system learns only from the scores of its own choices.
+Here are the kinds sorted by the target (the answer column, or label) and by the task that results. In regression the target is a number, and in classification a category. Clustering puts rows into groups, close together within a group and far apart between groups. **Association** finds rules such as "people who buy bread tend to buy butter"; two well-known algorithms are Apriori and FP-growth. [Semi-supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/03-semi-supervised-learning/) sits between supervised and unsupervised: only some rows have labels (or, in one row of the table, there are only hints), and it is covered in [the next post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/03-semi-supervised-learning/). **Control** means choosing actions one after another to steer something towards a goal.
 
-| Kind | Target | Task | Example |
-| --- | --- | --- | --- |
-| Supervised | A number | Regression | Predicting the price of a house |
-| Supervised | A category | Classification | Telling from a scan whether a tumour is present |
-| Unsupervised | None | Clustering | Grouping customers into segments |
-| Unsupervised | None | Association | Finding items often bought together |
-| Semi-supervised | A category, known for only some rows | Classification | Sorting documents by topic |
-| Semi-supervised | None, but a few hints about which rows go together, such as: two positions recorded one after another by the same car are usually in the same lane | Clustering | Finding the lanes of a road from cars' GPS positions |
-| Reinforcement | None: rewards instead | Control | Driverless cars |
-| Reinforcement | None: rewards instead | Choosing actions | Choosing which offer to show each customer |
+| Kind, and its target | Task, with an example |
+| --- | --- |
+| Supervised: a number | Regression: predicting the price of a house |
+| Supervised: a category | Classification: telling from a scan whether a tumour is present |
+| Unsupervised: none | Clustering: grouping customers into segments |
+| Unsupervised: none | Association: finding items often bought together |
+| Semi-supervised: a category, known for only some rows | Classification: sorting documents by topic |
+| Semi-supervised: none, but a few hints about which rows go together | Clustering: finding the lanes of a road from cars' GPS positions |
+| Reinforcement: none, rewards instead | Control: driverless cars |
+| Reinforcement: none, rewards instead | Choosing actions: choosing which offer to show each customer |
+
+In the lanes row, the hint is that two positions recorded one after another by the same car are usually in the same lane. Choosing an offer is one decision, scored at once, so its task is listed as choosing actions. It is still reinforcement learning when the system learns only from the scores of its own choices.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $r_1$ | "r one": the reward after the first action |
+| $r_n$ | "r n": the reward after the last action |
+| $n$ | "n": the number of actions |
 
 ## What to remember
 
-- An agent learns by trial and error, from rewards and penalties that follow its own actions, with no labelled data. Its goal is the largest total over a series of decisions: games, robots, driving.
-- A penalty is a negative reward, and getting nothing is zero. Rewards alone are enough if the wanted action earns more.
-- A person writes the reward function, and the agent makes exactly that number large, so it has to score what is really wanted.
+- An agent learns by trial and error, from rewards and penalties that follow its own actions, with no labelled data. The goal is the largest total reward over a series of decisions. Games, robots, and driving are typical uses.
+- A penalty is a negative reward. Getting nothing is zero, not a penalty. Rewards alone are enough when the wanted action earns more than the others.
+- A person writes the reward function. The agent makes exactly that number large, so it must score what is really wanted.
 - A reward says how good a result was, not what the right action was.
-- All three kinds of learning train on data; only supervised learning has supervision. Boosting and bagging are ensemble methods, not reinforcement learning.
+- All three kinds of learning train on data. Only supervised learning has supervision. Boosting and bagging are ensemble methods, not reinforcement learning.
 
 ## Test yourself
 
-1. A program learns chess from a million positions, each labelled with the move a grandmaster played there. Is that reinforcement learning?
-2. The car from the examples passes eight signals and breaks one of them. What is its total reward, and how much more would it have earned by following all eight?
-3. A thermostat is to learn to keep a room at a set temperature, and is rewarded for each minute the room is at that temperature. Name the agent, the environment, the actions and the reward.
-4. A cleaning robot is rewarded with +1 for each piece of dirt it picks up. What could it learn that its designer did not want?
-5. A clustering method is given no answers at all. Does it train?
-6. Draw the loop between the agent and the environment from memory. Label the two things that come back, and mark where the agent changes how it chooses.
+1. A program learns chess from a million positions, each labelled with the move a grandmaster played there. Is this reinforcement learning?
+
+2. The car passes eight signals and breaks one. What is the total reward? How much more would it earn by following all eight?
+
+3. A thermostat is to learn to keep a room at a set temperature, rewarded for each minute the room is at it. What are the agent, the environment, the actions, and the reward?
+
+4. A cleaning robot gets +1 for each piece of dirt it picks up. What could it learn that its designer did not want?
+
+5. A clustering method is given no answers. Does it train?
+
+6. Draw from memory the loop between agent and environment. Label the two things that come back, and mark where the agent changes how it chooses.
 
 > **Answers.**
 >
-> 1. No. Every position carries its right answer, so it is supervised learning. It would be reinforcement learning if the program played games and learned from winning and losing.
-> 2. It follows seven and breaks one: $7 \times 20 - 100 = 40$. Following all eight earns $8 \times 20 = 160$, which is 120 more.
-> 3. The agent is the thermostat's controller. The environment is the room, with its heater and the weather outside. The actions are switching the heater on and off. The reward is a number for each minute, positive when the room is at the set temperature.
-> 4. It is scored on picking dirt up, and a clean room is not part of the score. Tipping dirt back out and picking it up again would earn a high total. A better reward would score how clean the room is.
+> 1. No. Every position carries its right answer (the grandmaster's move): this is supervised learning. It would be reinforcement learning if the program played games and learned from winning and losing.
+>
+> 2. Seven signals followed and one broken: $7 \times 20 - 100 = 40$. All eight followed: $8 \times 20 = 160$. That is 120 more.
+>
+> 3. Agent: the thermostat's controller. Environment: the room, its heater, and the weather outside. Actions: heater on, heater off. Reward: a number each minute, positive when the room is at the set temperature.
+>
+> 4. Tipping dirt out and picking it up again, earning a high total. Picking up dirt is scored, but a clean room is not. A better reward would score how clean the room is.
+>
 > 5. Yes. It fits its clusters to the rows, and that is training. What it lacks is supervision: no right answers are given.
-> 6. The action goes from the agent to the environment, which changes. What the agent now sees, and the reward (negative for a penalty), come back. The agent uses the reward to change how it chooses its next action.
+>
+> 6. An arrow carries the action from the agent to the environment, which changes. Back come two things: what the agent now sees, and the reward (negative for a penalty). Inside the agent, it uses the reward to change how it chooses its next action.
 
 ## Figures
 
