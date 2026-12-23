@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Systems with unknown constants: when is there one, none or many?"
+title: "Systems with unknown constants: when is there one, none or many?"
 date: 2026-10-25
 description: "Carry a constant through row reduction as a letter, then read off which values give one solution, none, or infinitely many."
 ---
@@ -335,6 +335,7 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 
 draw();
 ```

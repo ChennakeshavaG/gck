@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Why machine learning needs linear algebra"
+title: "Why machine learning needs linear algebra"
 date: 2026-10-25
 description: "From a hand-written rule to a learned pattern, and the maths that holds data, compresses images and trains models."
 ---

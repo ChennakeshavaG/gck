@@ -363,7 +363,9 @@ remind the reader of each and link back.
 | Term | Meaning | Symbol | First explained in |
 | --- | --- | --- | --- |
 | statistics | The science of collecting, organising and analysing data, drawing conclusions from it and deciding with it |  | ism/week-01 (the week page) |
-| categorical (qualitative), numerical (quantitative) | Data that names a category; data that is a number which can be added and averaged |  | ism/week-01/01-types-of-data-and-levels-of-measurement |
+| categorical (qualitative), numerical (quantitative) | Data that names a category; data that is a number of something, an amount or a count |  | ism/week-01/01-types-of-data-and-levels-of-measurement |
+| variable, derived variable | A property that can change from one case to another, one column of a table; one worked out from other variables |  | ism/week-01/01-types-of-data-and-levels-of-measurement |
+| proportion | The count in one category divided by the count of all rows, so between 0 and 1. Not a ratio of two separate groups |  | ism/week-01/01-types-of-data-and-levels-of-measurement |
 | true zero | A zero that means none of the quantity is there (0 kg), as against an agreed point on a scale (0 degrees Celsius) |  | ism/week-01/01-types-of-data-and-levels-of-measurement |
 | measure of central tendency | One number that stands for the centre of a whole data set |  | ism/week-01/02-the-mean |
 | arithmetic average, sample mean | Other names for the mean; the mean of a sample | x-bar | ism/week-01/02-the-mean |
@@ -374,12 +376,13 @@ remind the reader of each and link back.
 | mode, bimodal | The value that occurs most often; having two modes |  | ism/week-01/03-the-mode |
 | modal class | For measured data, the range with the most values: the tallest bar of a histogram |  | ism/week-01/03-the-mode |
 | middle position | Where the median sits in the sorted list | (n+1)/2 | ism/week-01/04-the-median |
-| percentile, 50th percentile | The value with a given percentage of the data at or below it; the median |  | ism/week-01/04-the-median |
+| percentile, 50th percentile | The value with a given percentage of the data below it; the median |  | ism/week-01/04-the-median |
 | symmetric distribution | One whose left side is a mirror image of its right. (Not the symmetric binary attribute or the symmetric matrix above) |  | ism/week-01/05-skewed-and-symmetric-distributions |
 | skew, right skew (positive), left skew (negative), tail | A long thin stretch of values on one side; the skew is named after the side of the tail |  | ism/week-01/05-skewed-and-symmetric-distributions |
 | multimodal | Having more than two peaks |  | ism/week-01/05-skewed-and-symmetric-distributions |
+| sample skewness | The usual single number for skew, built from the cubed deviations from the mean: positive for a right skew, negative for a left skew |  | ism/week-01/05-skewed-and-symmetric-distributions |
 | empirical relationship | A relation seen in data and not proved from theory, such as mode = 3 median - 2 mean for moderately skewed data |  | ism/week-01/05-skewed-and-symmetric-distributions |
-| measure of variability (dispersion, spread) | One number for how far the values lie from the centre |  | ism/week-01/06-why-the-centre-is-not-enough |
+| measure of variability (dispersion, spread) | One number for how spread out the values are |  | ism/week-01/06-why-the-centre-is-not-enough |
 | range | The largest value minus the smallest |  | ism/week-01/06-why-the-centre-is-not-enough |
 | deviation score, sum of squares (SS) | A value minus the mean (the deviation from the mean above); the squared deviations added up. Not the sum of squared errors of a fit or a clustering | SS | ism/week-02/01-range-variance-and-standard-deviation |
 | population and sample variance, standard deviation | Worked by hand for the first time: divide SS by N for a population, by n - 1 for a sample; the standard deviation is the square root | sigma, s | ism/week-02/01-range-variance-and-standard-deviation |

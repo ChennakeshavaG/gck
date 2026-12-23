@@ -283,7 +283,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 
 ## 6. MFML week pages again (settled, final, written by Opus 4.6)
 
-- [ ] mathematical-foundation-to-machine-learning/week-01: week page, final
+- [x] mathematical-foundation-to-machine-learning/week-01: week page, final
 - [x] mathematical-foundation-to-machine-learning/week-02: week page, final
 - [x] mathematical-foundation-to-machine-learning/week-03: week page, final
 - [x] mathematical-foundation-to-machine-learning/week-05: week page, final

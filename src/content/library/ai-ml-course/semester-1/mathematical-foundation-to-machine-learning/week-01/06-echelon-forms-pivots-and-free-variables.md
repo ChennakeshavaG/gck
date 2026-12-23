@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Echelon form, reduced echelon form, pivots and free variables"
+title: "Echelon form, reduced echelon form, pivots and free variables"
 date: 2026-10-25
 description: "Where elimination stops, what the staircase shape tells you, and how pivots split unknowns into basic and free."
 ---

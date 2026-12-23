@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Rank, and telling how many solutions a system has"
+title: "Rank, and telling how many solutions a system has"
 date: 2026-10-25
 description: "Rank counts how many equations say something new, and two ranks compared with the number of unknowns tell whether a system has one solution, none, or infinitely many."
 ---

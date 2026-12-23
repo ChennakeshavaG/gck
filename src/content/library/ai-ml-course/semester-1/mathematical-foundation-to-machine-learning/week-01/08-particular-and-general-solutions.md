@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Infinitely many solutions: particular and general solutions"
+title: "Infinitely many solutions: particular and general solutions"
 date: 2026-10-25
 description: "When a system has infinitely many solutions, all of them can be written at once: one particular solution, plus any sum of multiples of a few fixed directions, one for each free unknown."
 ---
@@ -367,6 +367,7 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 
 draw();
 ```

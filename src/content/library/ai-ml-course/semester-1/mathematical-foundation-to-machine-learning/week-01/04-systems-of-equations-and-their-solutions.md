@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Systems of linear equations: none, one or infinitely many solutions"
+title: "Systems of linear equations: none, one or infinitely many solutions"
 date: 2026-10-25
 description: "Several linear equations in the same unknowns, solved together: when there is one solution, none, or infinitely many, and how elimination tells the cases apart."
 ---
@@ -322,6 +322,7 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 
 draw();
 ```

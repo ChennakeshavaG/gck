@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Linear equations: lines, planes and hyperplanes"
+title: "Linear equations: lines, planes and hyperplanes"
 date: 2026-10-25
 description: "What makes an equation linear, the shapes those equations draw from two dimensions to many, and where they appear in classifiers and neural networks."
 ---
@@ -358,6 +358,7 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 
 draw();
 ```

@@ -1,81 +1,47 @@
 ---
 title: "Week 1"
-description: "Why machine learning needs linear algebra, then systems of linear equations: how many solutions they have, how row operations solve them, and how to find an inverse."
+description: "Systems of linear equations: row operations, echelon form, rank, solutions, the inverse."
 ---
 
-These notes assume you can program and met linear algebra at school or in an engineering degree some years ago. Each idea is explained again from the start. Read the pages in order. The week holds lecture 1, taught on 25 October and in the first hour of 15 November.
+This is the first week of the subject, and it assumes only that you can program and that you met linear algebra at school or in an engineering degree some years ago. Every idea is explained again from the start. The week opens with why machine learning needs linear algebra at all (a data set is a matrix, one row per example, one column per feature) and then moves into systems of linear equations: how many solutions a system can have, how row operations find them, what rank tells you, how unknown constants change the answer, and how the inverse of a matrix solves a system in one multiplication. The pages build on each other, so read them in order.
 
-By the end of the week you should be able to:
+Row reduction and rank are the tools for much of what follows. Next week, [Week 2](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/) looks at the structures underneath the systems: groups, vector spaces, subspaces, independence, basis, and dimension.
 
-- say why a data set is a matrix, with one row per example and one column per feature, and why that makes linear algebra the language of machine learning
-- tell a linear equation from a nonlinear one
-- picture a linear equation as a line in two unknowns, a plane in three and a hyperplane in more, and say how a linear classifier uses this shape to split two classes
-- say what makes something a vector, and why polynomials and matrices of one shape count as vectors
-- turn a word problem into a system of linear equations, and explain why such a system has exactly one solution, none, or infinitely many
-- write a system as $AX = b$ and as an augmented matrix, and solve it with the three row operations
-- bring a matrix to row echelon form and reduced row echelon form, and find its pivots, basic variables and free variables
-- find the rank of a matrix, and compare $\rho(A)$, $\rho(A \mid b)$ and the number of unknowns to tell how many solutions there are, with no picture
-- write every solution of a system with infinitely many as one particular solution plus multiples of a few fixed directions
-- find which values of an unknown constant give one solution, none or infinitely many
-- solve a system whose right-hand sides are all zero, and say why it always has a solution
-- find the inverse of a square matrix by the Gauss-Jordan method, or show that it has none, and use the inverse to solve a system
+## By the end of this week
 
-Four pages have demos:
+- Say why a data set is a matrix: one row per example, one column per feature.
+- Tell a linear equation from a nonlinear one.
+- Picture one linear equation: a line in two unknowns, a plane in three, a hyperplane in more. Say how a linear classifier uses a hyperplane to split two classes.
+- Say what makes something a vector (it can be added and scaled without leaving its collection), and why polynomials of degree at most 2 and matrices of one shape count.
+- Turn a word problem into a system. Say why a system has exactly one solution, none, or infinitely many.
+- Write a system as $AX = b$ and as an augmented matrix. Use the three row operations.
+- Bring a matrix to echelon form and reduced echelon form. Find pivots, basic variables, free variables.
+- Find the rank. Compare $\rho(A)$, $\rho(A \mid b)$, and the number of unknowns to tell the case, with no picture.
+- Write all solutions as one particular solution plus multiples of fixed directions.
+- Find which values of an unknown constant give one solution, none, or infinitely many.
+- Solve $Ax = 0$, and say why it always has a solution.
+- Find the inverse of a square matrix by the Gauss-Jordan method, or show it has none. Use the inverse to solve a system.
 
-- [Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/): turn and shift a line until it splits two classes.
-- [Systems of linear equations: none, one or infinitely many solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/): move a second line, and watch the crossing point appear and disappear.
-- [Infinitely many solutions: particular and general solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/): choose values for the free unknowns, and see that each choice gives a solution.
-- [Systems with unknown constants: when is there one, none or many?](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/09-systems-with-unknown-constants/): set $\lambda$ and $\mu$, and read the case from the last row.
+## If your class notes say something else
 
-**Next:** [week 2](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/) moves from solving systems to the structures underneath them: groups, vector spaces, subspaces, independence, basis and dimension.
+- Scaling a vector by 0 is allowed. The rule that forbids 0 applies to multiplying a row in elimination, not to scalar multiplication itself. See [What a vector is](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/).
+- Three planes can have no common point even though no two of them are parallel: they meet in pairs along three parallel lines. The system $x_1 + x_2 + x_3 = 3$, $x_1 - x_2 + 2x_3 = 2$, $2x_1 + 3x_3 = 1$ is an example: no two of its planes are parallel, though class said that two were. See [Systems of linear equations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/).
+- The main rank example ($x_1 + x_2 + x_3 = 3$, $x_1 - x_2 + 2x_3 = 2$, $x_2 + x_3 = 2$) has the solution $(1, 1, 1)$. The class answer $(5/2, 1/2, 0)$ comes from a slip in the last right-hand entry (0 written where 3 is correct). See [Rank](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/).
+- Equal ranks below the number of unknowns already tell you there are infinitely many solutions. You do not need to write the general solution first. See [Particular and general solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/).
+- The general solution is the whole set: a particular solution plus every combination of the directions. Class notes use the name for the direction terms only. See [Particular and general solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/).
+- In the system with $\lambda$ and $\mu$, after $R_2 \to R_2 - 3R_1$, row 2 ends in 0. Class notes have 3. See [Systems with unknown constants](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/09-systems-with-unknown-constants/).
+- The system with constant $a$ has no solution for every $a$ other than $-1$, infinitely many for $a = -1$, and never exactly one. See [Systems with unknown constants](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/09-systems-with-unknown-constants/).
+- In the homogeneous example with five unknowns, $x_4 = 4b$, not $b$. See [Homogeneous systems](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/).
+- Most square matrices have an inverse; only those with determinant 0 have none. See [Finding the inverse](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/).
 
-## To check
+## For the exam
 
-Every page of this week is a draft until it is approved.
+Linear systems (echelon form, rank, solving) appeared in 8 of the 10 past mid-semester papers looked at, and in all 4 of the newest, worth about 5 marks of 30. The question asks you to reduce a 3-by-4 or 4-by-4 matrix to echelon form and give the rank, write the general solution with free variables, show that a new right-hand side gives no solution, or say from the pivots whether $AX = b$ has none, one, or infinitely many. Often the same question also asks for the determinant, read off the echelon form (covered in [Week 4](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/)).
 
-Where the pages differ from what was said in class, on purpose:
+Unknown constants appeared in only 1 of the 10 papers, but class said a "find $\lambda$ and $\mu$" question is certain to come. Give all three cases, with the ranks for each.
 
-- [Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/): a plane seen edge on looks like a line, but it is still a plane. Class said that a plane in 3D is a straight line in 2D.
-- [What a vector is](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/): a vector may be scaled by any real number, including zero, as in the standard definition. Class said that the number must not be zero. A note on the page explains why zero is allowed.
-- [Systems of linear equations: none, one or infinitely many solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/): in the system with no solution (slide 9), no two of the three planes are parallel. Each pair of planes meets in a line, and these three lines are parallel. Class said that two of the planes were parallel.
-- [Rank, and telling how many solutions a system has](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/): the main example has the solution $(1, 1, 1)$, which matches slide 10. In class and in the notebook, the last right-hand entry was written as 0, where 3 is correct. That led to $(\tfrac52, \tfrac12, 0)$. The page shows this slip, and how a check in the original equations catches it.
-- [Infinitely many solutions: particular and general solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/): "general solution" means the whole set of solutions, as on slide 37 and in the textbook. The class notes use the name only for the direction terms, and a note on the page mentions this use. The page also says that the ranks alone show that there are infinitely many solutions. Class said that the system must first be solved in general form.
-- [Systems with unknown constants: when is there one, none or many?](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/09-systems-with-unknown-constants/): in the first system, row 2 ends in 0 after the first step, where the notebook has 3. In the second system there is no solution when $a \neq -1$, and no value of $a$ gives exactly one solution. Class once said that $a \neq -1$ gives infinitely many.
-- [Homogeneous systems: Ax = 0](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/): two spoken slips in the main example are corrected. The value of $x_4$ is $4b$, not $b$, and the fourth entry of the second vector is $-4$, not $-1$. The page keeps the picture of $b$ as an outside force, and leaves out the joke that came with it.
-- [Finding the inverse: the Gauss-Jordan method](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/): most square matrices have an inverse, and only those with determinant 0 have none. Class said that very few matrices have one.
+Finding an inverse appeared in 2 of the 10 papers. One of them is among the 4 newest (a 4-by-4 inverse, then used to solve $AX = b$; 2 marks). When the question names the Gauss-Jordan method, use it: class said that a determinant check alone earns no marks.
 
-Added beyond the class:
+$Ax = 0$ comes as "find a basis of the null space", which is covered in [Week 2](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/).
 
-- a small picture of a house at rank 1, 2 and 3, in place of the textbook photo, and an example of how a redundant column breaks linear regression (page 01)
-- how a classifier decides from the sign of a sum, and why a network needs an activation function between its layers (page 02)
-- collections that fail one or both of the tests for vectors, and closure compared with a Java type (page 03)
-- why a system can never have exactly two solutions, the check of the furniture answer in all four equations, and why four equations in three unknowns usually have no solution (page 04)
-- matrix multiplication as a refresher, why row operations leave the solutions unchanged, and why $(AB)^T = B^T A^T$ (page 05)
-- why each matrix has only one reduced form (stated without proof), and what a column without a pivot means in a data set (page 06)
-- why comparing the ranks works, and the systems from slides 9 and 11 worked with ranks (page 07)
-- the same general solution found from the columns (slides 31 to 37), and why one particular solution plus the directions gives every solution (page 08)
-- the first system as three planes, a map of every pair $(\lambda, \mu)$, and a particular solution from the pivot columns (page 09)
-- the check of both solution vectors, why any combination of solutions is a solution, and a second system to finish (page 10)
-- why the right half becomes the inverse (slides 58 to 62, not shown in class), and how the inverse solves a system (page 11)
-- short programs for the methods (pages 04 to 07 and 09 to 11)
-
-The pages were written from the recordings, the lecture 1 slides and the class notebook. Two other decks were shown in class and are not in the sources. For this reason, the first example on page 06 was rebuilt from the recording, and its practice matrices were made to show the same cases. On page 11, the third row of the first matrix was worked out from the steps, and the matrix with no inverse was made for the page.
-
-Open questions:
-
-- The course notes below give the mid exam as 30 percent in 1.2 hours, from your note. Class and the handout gave 30 percent and 1.5 hours, without saying clearly which exam they belong to. Are both of your figures for the mid exam?
-- The four demos still need to be tried with a finger on a phone.
-
-## Course notes
-
-- The class is interactive: stop the instructor whenever something is unclear.
-- The course code is AIMLCZC416. Write it on every exam paper and assignment.
-- The course page holds the handout, announcements, a discussion board, previous papers, the slides for each lecture and the assignment uploads. Quiz 1 stays hidden until it opens, around session 4 or 5.
-- Textbooks: *Mathematics for Machine Learning*, and *Linear Algebra and Optimization for Machine Learning*. The reference books are mostly not used. The library is reached through OpenAthens; for help finding the books, mail the operations team or use the links on Teams.
-- The course has 16 sessions of two hours. There is no lab, project or case study, but some Python and Matplotlib is shown in class, and assignments may ask for pseudo-code.
-- Marks: two assignments of 10 percent each, and two quizzes, all online. The dates in the handout will change.
-- The mid exam is closed book and covers lectures 1 to 8. It carries 30 percent and lasts 1.2 hours (the handout said 1.5).
-- The comprehensive exam covers the whole course. Only the original printed textbooks and the course slides may be brought in: no photocopies and no papers of your own.
-- The written exams are hard; reading and practice are expected for each lecture.
-- A "find $\lambda$ and $\mu$" question, as on [Systems with unknown constants: when is there one, none or many?](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/09-systems-with-unknown-constants/), is certain to come in the mid exam.
-- When a question asks for the inverse by the Gauss-Jordan method, use that method. A determinant check alone earns no marks.
+Practise: one 3-by-4 and one 4-by-4 reduction by hand, naming each row operation; one general solution; one $\lambda$ and $\mu$ system; one 3-by-3 inverse. Check every answer in the original equations: a slip on the right-hand side can leave the ranks unchanged.

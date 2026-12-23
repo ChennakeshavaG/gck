@@ -1,5 +1,5 @@
 ---
-title: "[Draft] What a vector is"
+title: "What a vector is"
 date: 2026-10-25
 description: "A vector is anything you can add and scale without leaving its collection. Arrows pass that test, and so do columns of data, polynomials and matrices."
 ---

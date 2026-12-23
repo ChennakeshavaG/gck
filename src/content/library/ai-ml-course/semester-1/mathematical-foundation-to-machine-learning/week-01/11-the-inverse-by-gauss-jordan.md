@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Finding the inverse: the Gauss-Jordan method"
+title: "Finding the inverse: the Gauss-Jordan method"
 date: 2026-10-25
 description: "How to find the inverse of a square matrix using row operations, and how to tell when no inverse exists."
 ---

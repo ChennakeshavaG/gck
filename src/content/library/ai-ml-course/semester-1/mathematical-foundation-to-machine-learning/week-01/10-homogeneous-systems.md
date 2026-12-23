@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Homogeneous systems: Ax = 0"
+title: "Homogeneous systems: Ax = 0"
 date: 2026-10-25
 description: "When every right-hand side is zero the system is always solvable, and the only question is whether the zero solution is the only one."
 ---

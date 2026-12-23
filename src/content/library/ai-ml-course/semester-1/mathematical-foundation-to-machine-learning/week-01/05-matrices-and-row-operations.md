@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Writing a system as a matrix, and the three row operations"
+title: "Writing a system as a matrix, and the three row operations"
 date: 2026-10-25
 description: "How to pack a system of equations into a single matrix equation, and the three row operations that solve it without changing the answer."
 ---
