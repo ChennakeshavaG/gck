@@ -680,7 +680,7 @@ A failed assertion is a counterexample, and that settles it, the same way one mi
   <text class="fig-text" x="223.5" y="62" text-anchor="middle">no e</text>
   <path class="grid-tick" d="M263.5 58 l3.5 3.5 l6.5 -8"/>
   <path class="fig-line" d="M8 76 H292"/>
-  <text class="fig-text" x="8" y="98">N<tspan dy="3">0</tspan>, +</text>
+  <text class="fig-text" x="8" y="98">N<tspan dy="3">0</tspan><tspan dy="-3">, +</tspan></text>
   <path class="grid-tick" d="M83.5 94 l3.5 3.5 l6.5 -8"/>
   <path class="grid-tick" d="M128.5 94 l3.5 3.5 l6.5 -8"/>
   <path class="grid-tick" d="M173.5 94 l3.5 3.5 l6.5 -8"/>
